@@ -1,0 +1,205 @@
+[中文](README.md) ｜ [Vahcuengh](README.za.md) ｜ [**English**](README.en.md) ｜ [日本語](README.ja.md)
+
+# Zhuang IPA Transcriber · zhuang-ipa
+
+> Enter Latin Zhuang, click **Transcribe**, and get the corresponding International Phonetic Alphabet (IPA) transcription. Tone values are shown as superscripts. Syllables that do not match the orthography are marked in red with the note “Possibly misspelled”. The interface is available in Chinese, Zhuang (Vahcuengh), English and Japanese; it is chosen automatically from the system language and IP region, and can also be switched at the top right.
+
+- **Live site**: <https://siqyin.github.io/zhuang-ipa/>
+- **Languages**: 中文 · Vahcuengh · English · 日本語
+- **Palette**: vermilion `#B03A2E` · paper white `#FCFAF5` · pale blue `#E9F4F9` · gold `#B4924F`
+- **Phonology**: based on the general phonology and IPA correspondences presented in *Zhuang Yuwen* (《壯語文》, 1.8)
+- **Input**: Latin Zhuang in any case; joined compounds are segmented into syllables automatically
+
+---
+
+## Contents
+
+1. [Features](#s1)
+2. [Transcription rules](#s2)
+3. [Syllable parsing and spelling errors](#s3)
+4. [Interface language selection](#s4)
+5. [Layout and local preview](#s5)
+6. [Regression tests](#s6)
+7. [Deployment](#s7)
+8. [Source notes](#s8)
+
+---
+
+<a id="s1"></a>
+
+## 1. Features
+
+The site is a purely static single-page application with no backend, ready to be served from GitHub Pages.
+
+- **Zhuang transcription**: enter Latin Zhuang in the input box and click **Transcribe** (or press Enter) to obtain the IPA transcription; the tone value of each syllable is marked with superscript digits, e.g. `Gou` → `[kou²⁴]`.
+- **Syllable breakdown**: the result card lists, syllable by syllable, the Zhuang spelling, IPA, tone category and value, and the onset + final split.
+- **Spelling check**: syllables that cannot be parsed under the orthography (e.g. `gouxx`) are highlighted in red, with “Possibly misspelled” shown both inline and in the breakdown; all other valid syllables are still transcribed.
+- **Case-insensitive**: `Gou`, `GOU` and `gou` all transcribe to `kou²⁴`; joined compounds such as `Bouxcuengh` and `Vahcuengh` are segmented automatically.
+- **One-click examples**: click an example chip to fill the input and transcribe it.
+- **Phonology chart**: the bar “Zhuang orthography ↔ IPA chart” opens a modal with the full onset, final and tone tables.
+- **Copy result**: copy the plain-text IPA result with one click.
+
+---
+
+<a id="s2"></a>
+
+## 2. Transcription rules
+
+### Initials
+
+| Zhuang | IPA | Zhuang | IPA | Zhuang | IPA | Zhuang | IPA | Zhuang | IPA | Zhuang | IPA |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| b | p | mb | ɓ | m | m | f | f | v | v | qv | ʔv |
+| d | t | nd | ɗ | n | n | s | θ | l | l | r | ɣ |
+| c | ɕ | y | j | ny | ɲ | qy | ʄ | h | h | g | k |
+| ng | ŋ | by | pj | gy | kj | my | mj | gv | kw | ngv | ŋw |
+
+Syllables beginning with a vowel have no initial consonant (zero onset); no symbol is added, e.g. `ok` → `[ɔːk³⁵]`, `iq` → `[i³⁵]`.
+
+### Finals
+
+**Monophthongs**
+
+| Zhuang | a | o | e | i | u | w |
+|---|---|---|---|---|---|---|
+| IPA | a | ɔ | ɛ | i | u | ɯ |
+
+**Diphthongs**
+
+| Zhuang | ai | oi | ei | ae | ui | wi | aw | ew | au | aeu | eu | iu | ou |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| IPA | aːi | ɔːi | ei | ai | uːi | ɯːi | aɯ | əɯ | aːu | au | ɛːu | iːu | ou |
+
+**Nasal codas**
+
+| Zhuang | am | aem | om | oem | em | iem | im | uem | um |
+|---|---|---|---|---|---|---|---|---|---|
+| IPA | aːm | am | ɔːm | ɔm | ɛːm | iːm | im | uːm | um |
+
+| Zhuang | an | aen | on | oen | en | ien | in | uen | un | wen | wn |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| IPA | aːn | an | ɔːn | ɔn | ɛːn | iːn | in | uːn | un | ɯːn | ɯn |
+
+| Zhuang | ang | aeng | ong | oeng | eng | ieng | ing | ueng | ung | weng | wng |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| IPA | aːŋ | aŋ | ɔːŋ | ɔŋ | ɛːŋ | iːŋ | iŋ | uːŋ | uŋ | ɯːŋ | ɯŋ |
+
+**Stop codas** (unreleased; p, t, k mark the yin checked tone, b, d, g the yang checked tone)
+
+| Category | Zhuang (-p / -b) | IPA | Zhuang (-t / -d) | IPA | Zhuang (-k / -g) | IPA |
+|---|---|---|---|---|---|---|
+| Long yin checked 35 | ap / op / ep / iep / uep | aːp ɔːp ɛːp iːp uːp | at / ot / et / iet / uet / wet | aːt ɔːt ɛːt iːt uːt ɯːt | ak / ok / ek / iek / uek / wek | aːk ɔːk ɛːk iːk uːk ɯːk |
+| Short yin checked 55 | aep / oep / ip / up | ap ɔp ip up | aet / oet / eet / it / ut / wt | at ɔt ɛt it ut ɯt | aek / oek / eek / ik / uk / wk | ak ɔk ɛk ik uk ɯk |
+| Long yang checked 33 | ab / ob / eb / ieb / ueb | aːp ɔːp ɛːp iːp uːp | ad / od / ed / ied / ued / wed | aːt ɔːt ɛːt iːt uːt ɯːt | ag / og / eg / ieg / ueg / weg | aːk ɔːk ɛːk iːk uːk ɯːk |
+| Short yang checked 33 (or 21) | aeb / oeb / ib / ub | ap ɔp ip up | aed / oed / eed / id / ud / wd | at ɔt ɛt it ut ɯt | aeg / oeg / eeg / ig / ug / wg | ak ɔk ɛk ik uk ɯk |
+
+### Tones
+
+| Tone category | Spelling | Value | Example |
+|---|---|---|---|
+| Yin ping | unmarked | 24 | ma ‘dog’ [ma²⁴] |
+| Yang ping | z | 31 | mwngz ‘you’ [mɯŋ³¹] |
+| Yin shang | j | 55 | hwnj ‘ascend’ [hɯn⁵⁵] |
+| Yang shang | x | 42 | max ‘horse’ [ma⁴²] |
+| Yin qu | q | 35 | vaq ‘trousers’ [va³⁵] |
+| Yang qu | h | 33 | dah ‘river’ [ta³³] |
+| Yin ru (long) | p / t / k | 35 | bak ‘mouth’ [paːk³⁵] |
+| Yin ru (short) | p / t / k | 55 | bit ‘duck’ [pit⁵⁵] |
+| Yang ru (long) | b / d / g | 33 | rag ‘drag’ [ɣaːk³³] |
+| Yang ru (short) | b / d / g | 33 (or 21) | dwg ‘be’ [tɯk³³] |
+
+---
+
+<a id="s3"></a>
+
+## 3. Syllable parsing and spelling errors
+
+1. Parse the onset by longest match (`ngv`, `mb`, `nd`, `ny`, `ng`, `by`, `gy`, `my`, `gv`, `qv`, `qy` take precedence over single-letter onsets).
+2. The remainder is first checked as a stop final (`-p/-t/-k/-b/-d/-g`); stop finals take no tone letter, and `p/t/k` mark the yin checked tone while `b/d/g` mark the yang checked tone.
+3. Otherwise, a final `z/j/x/q/h` is the tone letter and is stripped to obtain the final; no tone letter means Yin ping (value 24).
+4. Both onset and final must exist in the tables; otherwise the syllable is treated as misspelled, highlighted in red with “Possibly misspelled”.
+5. The input is split into words by runs of Latin letters. If a word is not a single valid syllable, dynamic programming segments it into multiple valid syllables (e.g. `Vahcuengh` → `vah` + `cuengh`). If no complete segmentation exists, the word is marked in red.
+6. Spaces, punctuation and other non-Latin characters are preserved as-is.
+
+---
+
+<a id="s4"></a>
+
+## 4. Interface language selection
+
+The interface supports four languages: **Chinese**, **Zhuang (Vahcuengh)**, **English** and **Japanese**. The order of selection is:
+
+1. The URL parameter `?lang=zh|en|ja|za` forces a language; `?lang=auto` clears the manual choice; `?lang=debug` displays the detection trace on the page.
+2. A manual choice stored locally (set by the top-right switcher in `localStorage`).
+3. **System language**: `navigator.languages` — Zhuang (`za`, `za-CN`, etc.) → Zhuang; Simplified Chinese, Traditional Chinese and their regional variants (`zh`, `zh-CN`, `zh-TW`, `zh-HK`, `zh-MO`, `zh-Hans`, `zh-Hant`, etc.) → Chinese; Japanese (`ja`) → Japanese.
+4. **IP region** (only when the system language is not Zhuang, Chinese or Japanese): mainland China, Hong Kong, Macao, Taiwan → Chinese; Japan → Japanese; elsewhere → English. The IP lookup tries `api.country.is` first and falls back to Cloudflare `cdn-cgi/trace`.
+5. **VPN detection**: if the IP region is outside Greater China but the browser timezone is still in Greater China (`Asia/Shanghai`, `Asia/Chongqing`, `Asia/Harbin`, `Asia/Urumqi`, `Asia/Kashgar`, `Asia/Hong_Kong`, `Asia/Macau`, `Asia/Taipei`), a VPN is assumed and Chinese is used as the default.
+6. If nothing matches, English is the final fallback.
+
+Zhuang is rarely present in system language lists, so users will usually switch to Zhuang manually from the top right.
+
+---
+
+<a id="s5"></a>
+
+## 5. Layout and local preview
+
+```text
+.
+├── index.html            # single-page interface
+├── assets/
+│   ├── style.css         # styles
+│   ├── app.js            # language detection, rendering and interaction
+│   ├── zhuang-ipa.js     # Zhuang → IPA core (browser / Node shared)
+│   └── favicon.svg
+├── data/
+│   └── i18n.js           # interface strings in four languages
+├── tests/
+│   └── test.cjs          # regression tests
+├── README.md             # Chinese
+├── README.za.md          # Vahcuengh
+├── README.en.md          # English
+├── README.ja.md          # Japanese
+└── .nojekyll
+```
+
+Local preview (no build step):
+
+```bash
+python -m http.server 8080
+# open http://localhost:8080/?lang=en
+```
+
+> Locally or offline, if the system language is not Zhuang, Chinese or Japanese, the page falls back to English; use `?lang=zh`, `?lang=ja` or `?lang=za` to force a language.
+
+---
+
+<a id="s6"></a>
+
+## 6. Regression tests
+
+The transcription core also loads under Node.js. The tests cover every initial, every final, all ten tone categories, case-insensitivity, compound segmentation and invalid-syllable detection:
+
+```bash
+node tests/test.cjs
+# All tests passed (306 checks).
+```
+
+---
+
+<a id="s7"></a>
+
+## 7. Deployment
+
+The site is purely static and is published directly from the root of the `main` branch via GitHub Pages at <https://siqyin.github.io/zhuang-ipa/>.
+
+---
+
+<a id="s8"></a>
+
+## 8. Source notes
+
+- The phonology and IPA correspondences follow the general phonology in *Zhuang Yuwen* (《壯語文》, 1.8). Tone values follow the book's tone chart: Yin ping 24, Yang ping 31, Yin shang 55, Yang shang 42, Yin qu 35, Yang qu 33; long yin checked 35, short yin checked 55; long yang checked 33, short yang checked 33 (the book also notes 21 as a variant for short yang checked).
+- The book keeps some distinctions that official Zhuang merges; this transcriber supports them as well: `qv` = [ʔv] (officially `v`), `qy` = [ʄ] (officially `y`), `weng` = [ɯːŋ] (officially `ieng`), `wek/weg` = [ɯːk] (officially `iek/ieg`), `eet/eed` = [ɛt] and `eek/eeg` = [ɛk] (officially mostly merged into `aet/aed`, `aek/aeg`). Thus `qvax` transcribes to `[ʔva⁴²]` and `bwengz` to `[pɯːŋ³¹]`, while the official spellings `vax` and `biengz` also work.
+- `s` is recorded as [θ] (the book notes some dialects use [ɬ] or [s]); `r` as [ɣ]; `c` as [ɕ]; `v` as [v] (some dialects [w]); `h` as [h].
+- Example words are taken from the book's illustrations: `ma` (dog), `mwngz` (you), `hwnj` (ascend), `max` (horse), `vaq` (trousers), `dah` (river), `bak` (mouth), `bit` (duck), `rag` (drag), `dwg` (be).
