@@ -89,6 +89,28 @@ check('faenh IPA', Z.parseSyllable('faenh').ipaTone, 'fan³³');
 check('miz IPA', Z.parseSyllable('miz').ipaTone, 'mi³¹');
 check('PUA gou IPA', Z.parseSyllable(readingsOf('\u{F4BAC}')[0]).ipaTone, 'kou²⁴');
 
+/* 反查：拉丁壯文 → 漢字・方塊壯字 */
+check('reverse faenh has 份', HAN.reverseLookup('faenh').indexOf('份') >= 0, true);
+check('reverse miz has 眉', HAN.reverseLookup('miz').indexOf('眉') >= 0, true);
+check('reverse gou has PUA', HAN.reverseLookup('gou').indexOf('\u{F4BAC}') >= 0, true);
+check('reverse mwngz has 佲', HAN.reverseLookup('mwngz').indexOf('佲') >= 0, true);
+check('reverse case-insensitive', HAN.reverseLookup('Faenh'), HAN.reverseLookup('faenh'));
+check('reverse unknown', HAN.reverseLookup('zzzznotareading'), []);
+let revPairs = 0;
+Object.keys(DATA.readings).forEach(function (ch) {
+  const seen = {};
+  DATA.readings[ch].forEach(function (r) {
+    if (seen[r]) return;
+    seen[r] = true;
+    revPairs += 1;
+    if (HAN.reverseLookup(r).indexOf(ch) < 0) {
+      console.error('FAIL: reverse missing ' + ch + ' for ' + r);
+      process.exitCode = 1;
+    }
+  });
+});
+check('reverse covers all char-reading pairs', revPairs > 23000, true);
+
 if (process.exitCode) {
   console.error('Some Hanzi tests failed.');
 } else {

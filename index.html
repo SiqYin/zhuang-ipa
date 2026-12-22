@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>壯語國際音標轉寫器 · Zhuang-IPA</title>
-<meta name="description" content="輸入拉丁壯文，即時轉寫為國際音標（IPA）；支援大小寫，無法對應正字法的音節會標紅提示。介面支援中文、壯語、English、日本語。">
+<title>壯語字音查詢站 · Zhuang-IPA</title>
+<meta name="description" content="國際音標查詢與漢字、方塊壯字字音查詢：輸入拉丁壯文轉寫為國際音標（IPA），並可互查漢字、方塊壯字與拉丁壯文。介面支援中文、壯語、English、日本語。">
 <meta name="theme-color" content="#FFF8F5" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#1A1114" media="(prefers-color-scheme: dark)">
 <link rel="stylesheet" href="assets/style.css">
 </head>
-<body>
+<body data-view="ipa">
 <div class="bg-bubbles" aria-hidden="true">
   <span class="bubble b1"></span>
   <span class="bubble b2"></span>
@@ -25,7 +25,7 @@
       <div class="brand">
         <span class="brand-text">
           <span class="brand-name">Zhuang-IPA</span>
-          <span class="brand-sub">Vahcuengh · IPA</span>
+          <span class="brand-sub">Vahcuengh · IPA · Sawndip</span>
         </span>
       </div>
       <div class="lang-switcher" id="langSwitcher" role="group" aria-label="介面語言">
@@ -40,39 +40,64 @@
 
   <main class="container">
     <section class="hero">
-      <div class="hero-badge"><span class="badge-dot" aria-hidden="true"></span>Vahcuengh · International Phonetic Alphabet</div>
-      <h1 class="hero-title"><span id="titleA">壯語</span><span class="title-gap"></span><span id="titleB" class="accent">國際音標轉寫</span></h1>
-      <p class="subtitle" id="subtitle">輸入拉丁壯文，即時轉寫為國際音標（IPA）；聲調以調值標示於右上角，無法對應正字法的音節將標紅提示。</p>
+      <div class="hero-badge"><span class="badge-dot" aria-hidden="true"></span>Vahcuengh · IPA &amp; Sawndip</div>
+      <h1 class="hero-title"><span id="titleA">壯語字音</span><span class="title-gap"></span><span id="titleB" class="accent">查詢站</span></h1>
+      <p class="subtitle" id="subtitle">國際音標查詢・漢字與方塊壯字字音查詢：輸入拉丁壯文即轉寫為國際音標（IPA）；輸入漢字、方塊壯字或拉丁壯文，可互查壯語字音與對應漢字、方塊壯字。</p>
     </section>
 
-    <section class="converter-card">
-      <div class="segmented mode-switch" id="modeSwitch" role="tablist" aria-label="輸入模式">
-        <span class="seg-indicator" id="modeIndicator" aria-hidden="true"></span>
-        <button type="button" class="seg-btn ripple active" data-mode="latin" role="tab" aria-selected="true">拉丁壯文</button>
-        <button type="button" class="seg-btn ripple" data-mode="han" role="tab" aria-selected="false">漢字・方塊壯字</button>
+    <div class="view-switch-wrap">
+      <div class="segmented view-switch" id="viewSwitch" role="tablist" aria-label="查詢模式">
+        <span class="seg-indicator" id="viewIndicator" aria-hidden="true"></span>
+        <button type="button" class="seg-btn view-tab ripple active" data-view="ipa" role="tab" aria-selected="true">
+          <span class="view-tab-title" data-role="title">音標查詢</span>
+          <span class="view-tab-sub" data-role="sub">拉丁壯文 → 國際音標</span>
+        </button>
+        <button type="button" class="seg-btn view-tab ripple" data-view="char" role="tab" aria-selected="false">
+          <span class="view-tab-title" data-role="title">字音查詢</span>
+          <span class="view-tab-sub" data-role="sub">漢字・方塊壯字 ⇄ 拉丁壯文</span>
+        </button>
       </div>
-      <form id="convertForm" class="input-row" autocomplete="off">
-        <label class="input-wrap">
-          <span class="input-icon" aria-hidden="true">Aa</span>
-          <input id="zhuangInput" type="search" spellcheck="false" enterkeyhint="go"
-                 placeholder="請輸入壯文，例：Gou dwg Bouxcuengh" aria-label="壯文輸入">
-        </label>
-        <button id="convertBtn" class="m3-btn ripple" type="submit">轉寫</button>
-      </form>
-      <div class="chips" id="chips"></div>
+    </div>
+
+    <section class="view-panel active" id="ipaView" role="tabpanel">
+      <div class="converter-card ipa-card">
+        <form id="ipaForm" class="ipa-form" autocomplete="off">
+          <label class="ipa-field">
+            <span class="field-badge" aria-hidden="true">Aa</span>
+            <textarea id="ipaInput" rows="3" spellcheck="false" enterkeyhint="go"
+                      placeholder="請輸入或貼上拉丁壯文，例：Gou dwg Bouxcuengh" aria-label="壯文輸入"></textarea>
+          </label>
+          <button id="ipaBtn" class="m3-btn ipa-btn ripple" type="submit">轉寫</button>
+        </form>
+        <div class="chips" id="ipaChips"></div>
+      </div>
+      <div id="ipaMessage" class="message" role="status" aria-live="polite"></div>
+      <div id="ipaResult" class="result"></div>
+      <button type="button" class="scheme-card ripple" id="schemeOpen" aria-haspopup="dialog">
+        <span class="scheme-orb" aria-hidden="true">音</span>
+        <span class="scheme-copy">
+          <span class="scheme-title" id="schemeText">壯語正字法與國際音標對照表</span>
+          <span class="scheme-more" id="schemeMore">查看音系</span>
+        </span>
+        <span class="scheme-arrow" aria-hidden="true">→</span>
+      </button>
     </section>
 
-    <div id="message" class="message" role="status" aria-live="polite"></div>
-    <div id="result" class="result"></div>
-
-    <button type="button" class="scheme-card ripple" id="schemeOpen" aria-haspopup="dialog">
-      <span class="scheme-orb" aria-hidden="true">音</span>
-      <span class="scheme-copy">
-        <span class="scheme-title" id="schemeText">壯語正字法與國際音標對照表</span>
-        <span class="scheme-more" id="schemeMore">查看音系</span>
-      </span>
-      <span class="scheme-arrow" aria-hidden="true">→</span>
-    </button>
+    <section class="view-panel" id="charView" role="tabpanel">
+      <div class="converter-card char-card">
+        <form id="charForm" class="input-row char-input-row" autocomplete="off">
+          <label class="input-wrap char-input-wrap">
+            <span class="input-icon char-icon" aria-hidden="true">字</span>
+            <input id="charInput" type="search" spellcheck="false" enterkeyhint="search"
+                   placeholder="輸入漢字／方塊壯字查壯文，或輸入拉丁壯文反查漢字・方塊壯字" aria-label="漢字與方塊壯字查詢">
+          </label>
+          <button id="charBtn" class="m3-btn char-btn ripple" type="submit">查字音</button>
+        </form>
+        <div class="chips" id="charChips"></div>
+      </div>
+      <div id="charMessage" class="message" role="status" aria-live="polite"></div>
+      <div id="charResult" class="result"></div>
+    </section>
 
     <div class="langDiag" id="langDiag" hidden></div>
   </main>

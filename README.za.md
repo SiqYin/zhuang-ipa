@@ -1,14 +1,15 @@
 [中文](README.md) ｜ [**Vahcuengh**](README.za.md) ｜ [English](README.en.md) ｜ [日本語](README.ja.md)
 
-# Vahcuengh Guekgiz Yimbiau Cienjsijgi · zhuang-ipa
+# Vahcuengh Yinj Ciemq Bouh · zhuang-ipa
 
-> Youq neix sij Sawcuengh Lajdingh, diemj “Cienjsij”, de couh ok Guekgiz Yimbiau (IPA). Diuh cingz yungh ciz diuh youq gwnz cih; yincij mbouj hab Sawcuengh cix veh hoengz, naeuz “Hoznengz sij miz loek”. Hix ndaej cienj baenz “漢字・Sawndip” yungh daeuj yawj 漢字 caeuq Sawndip Sawcuengh yinj, sij ok Sawcuengh Lajdingh caeuq IPA. Gwnz mienh miz 4 cungj yijyenz: 中文、Vahcuengh、English、日本語; youz hidungj yijyenz caeuq IP dieg cix dingh, hix ndaej youq gok gwnz baih gvaz gag cienj.
+> Cangzdiuq neix faen baenz “Ciemq Yimbiau” caeuq “Ciemq Yinj” ngeih aen mienh: Ciemq Yimbiau ndaej sij Sawcuengh Lajdingh lai, cienjsij baenz Guekgiz Yimbiau (IPA); Ciemq Yinj ndaej sij 漢字、Sawndip ciemq Sawcuengh yinj (Sawcuengh Lajdingh caeuq IPA), hix ndaej sij Sawcuengh Lajdingh fanqcaz 漢字 caeuq Sawndip. Diuh cingz yungh ciz diuh youq gwnz cih; yincij mbouj hab Sawcuengh cix veh hoengz, naeuz “Hoznengz sij miz loek”; cih mbouj miz cix naeuz “Mbouj miz”. Gwnz mienh miz 4 cungj yijyenz, gij yijyenz caeuq ciemq mienh mwngz yungh gonq cungj ndaej geiq youq.
 
 - **Cangzdiuq gwnz muengx**：<https://siqyin.github.io/zhuang-ipa/>
 - **Yijyenz gwnz mienh**：中文 · Vahcuengh · English · 日本語
 - **Gij yiengh**：Material You bubble style；gij saek ciu 壯錦 caeuq 五色糯米飯——壯錦玫紅 `#9B3A58`、藍靛 `#2F5E8E`、薑黃 `#8A5A00`、紫蕃 `#6B4C8C`、柊葉綠 `#2E6B4F`，米白底 `#FFF8F5`；按鈕 caeuq 切換 miz ripple、滑動氣泡 caeuq 彈性動畫，hix ciu hidungj 深色主題
 - **Yinhi**：ciu 《壯語文》（1.8）gij yinhi doengj yungh caeuq Guekgiz Yimbiau doigeq
-- **Sij haeuj**：Sawcuengh Lajdingh (cih hung cih iq yungh ndaej, saw sij lienz gag faen baenz yincij) / 漢字・Sawndip (簡體、繁體、異體字 caeuq PUA Sawndip yungh ndaej)
+- **Ciemq mienh**：Ciemq Yimbiau (gvan sij lai, ndaej sij Sawcuengh Lajdingh lai) / Ciemq Yinj (gvan sij iq, 漢字・Sawndip ⇄ Sawcuengh Lajdingh)
+- **Geiq youq**：ciemq mienh caeuq yijyenz yungh gonq cungj geiq youq
 
 ---
 
@@ -17,11 +18,11 @@
 1. [Gungjnengz](#s1)
 2. [Cienjsij guihcwz](#s2)
 3. [Yincij dingh caeuq sij loek](#s3)
-4. [Yijyenz gwnz mienh dingh](#s4)
+4. [Yijyenz gwnz mienh caeuq geiq youq](#s4)
 5. [Geizgouh caeuq youq dieg neix yawj](#s5)
 6. [Gij test](#s6)
 7. [Youq GitHub Pages](#s7)
-8. [漢字・Sawndip Yinj](#s8)
+8. [漢字・Sawndip Yinj caeuq Fanqcaz](#s8)
 9. [Yinhi cwnggih caeuq gij naeuz dem](#s9)
 
 ---
@@ -30,17 +31,17 @@
 
 ## It、Gungjnengz
 
-Cangzdiuq neix dwg aen cangzdiuq ndeu, mbouj yungh houhduan (后端), youq GitHub Pages couh ndaej youq gwnz muengx.
+Cangzdiuq neix dwg aen cangzdiuq ndeu, mbouj yungh houhduan (后端), youq GitHub Pages couh ndaej youq gwnz muengx. Gwnz mienh miz ngeih aen mienh hung: swix dwg “Ciemq Yimbiau” (默认), gvaz dwg “Ciemq Yinj”; yungh aen button bubble gwnz mienh cienj.
 
-- **Cienjsij Sawcuengh**：Youq ndaw gvan sij haeuj Sawcuengh Lajdingh, diemj “Cienjsij” roxnaeuz nyem Enter, de couh ok Guekgiz Yimbiau; yincij diuh cingz yungh ciz diuh youq gwnz daengj, lumj `Gou` → `[kou²⁴]`.
-- **Yincij duigeq**：Gezgoj ciu yincij faen baij Sawcuengh, IPA, loih diuh caeuq ciz diuh, caeuq sengmuj + yunmuj.
-- **Sij loek yawj**：Yincij mbouj hab Sawcuengh (lumj `gouxx`) cix veh hoengz, youq seizde caeuq ndaw yincij duigeq naeuz “Hoznengz sij miz loek”; gij yincij wnq hab Sawcuengh cix cienjsij baenz IPA.
-- **Cih hung cih iq**：`Gou`、`GOU`、`gou` cungj cienjsij baenz `kou²⁴`; saw sij lienz (lumj `Bouxcuengh`、`Vahcuengh`) cix gag faen baenz yincij.
-- **Lumjneix diemj couh haeuj**：Diemj aen ndeu ndaw “Lumjneix” cix saw haeuj ndaw gvan caeuq cienjsij.
-- **Yinhi duigeq biuj**：Diemj “Sawcuengh caeuq Guekgiz Yimbiau duigeq biuj”, ndaej yungh bubble tab cienj daeuj yawj sengmuj、yunmuj caeuq diuh.
-- **漢字・Sawndip yawj yinj**：Cienj baenz “漢字・Sawndip” cix sij 漢字 roxnaeuz Sawndip, de ciu cih cih baij ok Sawcuengh yinj, Sawcuengh Lajdingh caeuq IPA doxbyaij. Cih ndeu miz geij cungj yinj cix cungj baij ok; cih mbouj miz ndaw saw cix veh hoengz naeuz “Mbouj miz”; Sawndip PUA cih cix sij ok “U+XXXXX”.
-- **簡繁異體**：漢字 yawj yinj yungh ndaej 簡體、繁體、香港／臺灣異體字 caeuq 異體字 (lumj `写`／`寫` → `sij`、`說`／`说` → `coh`、`羣`／`群` → `gwnz`), hix yungh NFKC doiq Unicode 相容漢字.
-- **Fukci gezgoj**：Diemj ndeu couh ndaej fukci gezgoj IPA roxnaeuz yinj duigeq.
+- **Cienj ngeih mienh**：默认 yawj swix “Ciemq Yimbiau”; diemj button gwnz mienh cix cienj bae gvaz “Ciemq Yinj”, ngeih aen mienh gag geiq gij saw haeuj caeuq gezgoj, cienj seiz miz animation.
+- **Ciemq Yimbiau (gvan sij lai)**：Sij roxnaeuz ciep Sawcuengh Lajdingh lai (Enter cienjsij, Shift+Enter gaij hang), de couh ok Guekgiz Yimbiau; yincij diuh cingz yungh ciz diuh youq gwnz daengj, lumj `Gou` → `[kou²⁴]`. Gezgoj ciu yincij baij Sawcuengh, IPA, loih diuh caeuq ciz diuh, caeuq sengmuj + yunmuj.
+- **Sij loek yawj**：Yincij mbouj hab Sawcuengh (lumj `gouxx`) cix veh hoengz, naeuz “Hoznengz sij miz loek”; gij yincij wnq hab cix cienjsij baenz IPA. Cih hung cih iq yungh ndaej; saw sij lienz (lumj `Bouxcuengh`、`Vahcuengh`) gag faen baenz yincij.
+- **Ciemq Yinj (gvan sij iq)**：Ciemq ngeih cungj: sij 漢字 roxnaeuz Sawndip cix baij ok Sawcuengh yinj (Sawcuengh Lajdingh caeuq IPA doxbyaij, cih ndeu miz geij cungj yinj cungj baij ok); sij Sawcuengh Lajdingh (yincij ndeu、saw sij lienz roxnaeuz aen coenz) cix ciu yincij fanqcaz cungj 漢字 caeuq Sawndip miz yinj doxdoengz, hix baij IPA caeuq ciz diuh; diemj aen cih cix yawj de yinj.
+- **簡繁異體**：漢字 yawj yinj yungh ndaej 簡體、繁體、香港／臺灣異體字 caeuq 異體字 (lumj `写`／`寫` → `sij`、`說`／`说` → `coh`、`羣`／`群` → `gwnz`), hix yungh NFKC; cih mbouj miz roxnaeuz mbouj miz cih doiq cix veh hoengz.
+- **Sawndip caeuq PUA**：Sawndip (ndaw de PUA cih) cungj ciemq ndaej ngeih ciengz; PUA cih veh ok `U+XXXXX`.
+- **Lumjneix caeuq fukci**：Diemj lumjneix cix saw haeuj caeuq ciemq; ndaej fukci IPA、yinj duigeq roxnaeuz fanqcaz gezgoj.
+- **Yinhi duigeq biuj**：Diemj “Sawcuengh caeuq Guekgiz Yimbiau duigeq biuj”, yungh bubble tab cienj daeuj yawj sengmuj、yunmuj caeuq diuh.
+- **Geiq youq**：Cienj ciemq mienh roxnaeuz gag cienj yijyenz cix geiq youq `localStorage`, baez laeng hai cix yungh gij de.
 
 ---
 
@@ -128,18 +129,18 @@ Yincij youz yunmuj hainduj cix mbouj miz sengmuj (zero sengmuj), cienjsij mbouj 
 
 <a id="s4"></a>
 
-## Seiq、Yijyenz gwnz mienh dingh
+## Seiq、Yijyenz gwnz mienh caeuq geiq youq
 
 Mienh cangzdiuq miz 4 cungj yijyenz: **中文**、**Vahcuengh**、**English**、**日本語**. Gij dingh cix lumjneix:
 
 1. URL canshu `?lang=zh|en|ja|za` ndaej dingh yijyenz; `?lang=auto` cix cawz gij yijyenz gag cienj; `?lang=debug` youq gwnz mienh cangzdiuq yawj gij dingh.
-2. Gij yijyenz gag cienj youq `localStorage` (youq gok gwnz baih gvaz diemj cix youq).
+2. **Yijyenz geiq youq**：gij yijyenz gag cienj youq `localStorage` (key `zhuang-ipa-lang`, youq gok gwnz baih gvaz diemj) cix youq, baez laeng hai cix yungh gij de.
 3. **Hidungj yijyenz**：`navigator.languages` ndaw: Vahcuengh (`za`、`za-CN`...) cix Vahcuengh; 中文 (`zh`、`zh-CN`、`zh-TW`、`zh-HK`、`zh-MO`、`zh-Hans`、`zh-Hant`...) cix 中文; 日本語 (`ja`) cix 日本語.
 4. **IP dieg**（youq seiz hidungj yijyenz mbouj dwg Vahcuengh、中文、日本語）: Cunghgoz dalu、Hong Kong、Macau、Taiwan → 中文; Japan → 日本語; gij wnq → English. Gonq yawj `api.country.is`, mbouj ndaej cix yawj Cloudflare `cdn-cgi/trace`.
 5. **VPN**：Danghnaeuz IP dieg mbouj youq ndaw 中港臺澳, hoeng browser timezone lij youq ndaw 大中華區 (`Asia/Shanghai`、`Asia/Chongqing`、`Asia/Harbin`、`Asia/Urumqi`、`Asia/Kashgar`、`Asia/Hong_Kong`、`Asia/Macau`、`Asia/Taipei`), cix yawj dwg yungh VPN, cix dingh 中文.
 6. Gij wnq mbouj ndaej dingh cix yungh English.
 
-Vahcuengh youq ndaw hidungj yijyenz cix mbouj miz, lai seiz cix aeu boux yungh youq gok gwnz baih gvaz gag cienj baenz Vahcuengh.
+**Ciemq mienh geiq youq**：Aen button gwnz mienh cix geiq gij ciemq mienh (ipa roxnaeuz char) youq `localStorage` key `zhuang-ipa-view`; baez laeng hai cangzdiuq cix gag baij gij ciemq mienh mwngz yungh gonq, baez daih'it yungh swix “Ciemq Yimbiau”. Vahcuengh youq ndaw hidungj yijyenz cix mbouj miz, lai seiz cix aeu boux yungh youq gok gwnz baih gvaz gag cienj baenz Vahcuengh.
 
 ---
 
@@ -152,7 +153,7 @@ Vahcuengh youq ndaw hidungj yijyenz cix mbouj miz, lai seiz cix aeu boux yungh y
 ├── index.html              # aen mienh ndeu
 ├── assets/
 │   ├── style.css           # gij yienghsiengq
-│   ├── app.js              # yijyenz dingh、mode cienj、veh caeuq doxgaiq
+│   ├── app.js              # yijyenz dingh、ciemq mienh cienj、geiq youq、veh caeuq doxgaiq
 │   ├── zhuang-ipa.js       # Sawcuengh → IPA (browser / Node)
 │   └── hanzi.js            # 漢字・Sawndip 字音查詢核心
 ├── data/
@@ -164,7 +165,7 @@ Vahcuengh youq ndaw hidungj yijyenz cix mbouj miz, lai seiz cix aeu boux yungh y
 │   └── build_hanzi_data.py # yinj saw build script
 ├── tests/
 │   ├── test.cjs            # Sawcuengh Lajdingh test
-│   └── hanzi.test.cjs      # 漢字・Sawndip test
+│   └── hanzi.test.cjs      # 漢字・Sawndip yinj caeuq fanqcaz test
 ├── README.md               # 中文
 ├── README.za.md            # Vahcuengh
 ├── README.en.md            # English
@@ -187,13 +188,13 @@ python -m http.server 8080
 
 ## Roek、Gij test
 
-Gij cienjsij core caeuq 字音查詢 core cungj ndaej youq Node.js yungh. Gij test Sawcuengh Lajdingh yawj daengz cungj sengmuj、cungj yunmuj、cib aen loih diuh、cih hung cih iq、faen saw sij lienz caeuq yawj yincij mbouj hab; gij test 漢字・Sawndip yawj daengz yinj cawz、簡繁異體、PUA cih、mbouj miz cih caeuq cungj yinj ndaej cienjsij baenz IPA:
+Gij cienjsij core caeuq 字音查詢 core cungj ndaej youq Node.js yungh. Gij test Sawcuengh Lajdingh yawj daengz cungj sengmuj、cungj yunmuj、cib aen loih diuh、cih hung cih iq、faen saw sij lienz caeuq yawj yincij mbouj hab; gij test 漢字・Sawndip yawj daengz yinj cawz、fanqcaz、簡繁異體、PUA cih、mbouj miz cih caeuq cungj yinj ndaej cienjsij baenz IPA:
 
 ```bash
 node tests/test.cjs
 # All tests passed (306 checks).
 node tests/hanzi.test.cjs
-# All Hanzi tests passed (38 checks).
+# All Hanzi tests passed (45 checks).
 ```
 
 Yinj saw build dem (aeu Node.js; cix download 上游字表 caeuq bae gij yinj mbouj hab Sawcuengh):
@@ -214,19 +215,20 @@ Cangzdiuq neix mbouj yungh houhduan, youz GitHub Pages youq gwnz `main` ok bae g
 
 <a id="s8"></a>
 
-## Bet、漢字・Sawndip Yinj
+## Bet、漢字・Sawndip Yinj caeuq Fanqcaz
 
-“漢字・Sawndip” mode: sij 漢字 roxnaeuz Sawndip (古壯字、方塊壯字), de ciu cih cih baij ok Sawcuengh yinj, Sawcuengh Lajdingh caeuq Guekgiz Yimbiau doxbyaij (diuh cingz yungh ciz diuh youq gwnz daengj).
+“Ciemq Yinj” mienh ndaej ciemq ngeih ciengz:
 
-- **Gij lai**：17,901 aen cih, 23,904 aen yinj; lij miz 598 aen cih mbouj miz 直接, yungh 異體字 doiq daengz.
-- **Cih ndeu lai yinj**：cungj baij ok (lumj `眉` → `meiz`／`miz`, `望` → `muengh`／`vang`); cij baij gij yinj ndaej yungh cangzdiuq Sawcuengh Lajdingh→IPA cienjsij ndaej.
-- **簡繁・異體**：yungh OpenCC 簡繁、香港、臺灣 異體字 doiq, 簡體、繁體、異體字 cungj yawj ndaej (lumj `写`→`寫`→`sij`, `說`→`说`→`coh`, `裡`→`裏`／`里`, `羣`→`群`→`gwnz`); Unicode 相容漢字 yungh NFKC.
+- **漢字／Sawndip → Sawcuengh yinj**：Sij 漢字 roxnaeuz Sawndip (古壯字), de ciu cih cih baij ok Sawcuengh yinj, Sawcuengh Lajdingh caeuq Guekgiz Yimbiau doxbyaij (ciz diuh youq gwnz daengj); cih ndeu miz geij cungj yinj cungj baij ok (lumj `眉` → `meiz`／`miz`).
+- **Sawcuengh Lajdingh → 漢字／Sawndip (fanqcaz)**：Sij Sawcuengh Lajdingh (yincij ndeu、saw sij lienz roxnaeuz aen coenz), de faen baenz yincij, ciu yinj baij ok cungj 漢字 caeuq Sawndip miz yinj doxdoengz, hix baij IPA caeuq ciz diuh. Diemj aen cih cix cienj bae yawj de yinj. Yincij mbouj miz cih doiq roxnaeuz sij loek cix veh hoengz naeuz “Mbouj miz” roxnaeuz “Hoznengz sij miz loek”.
+- **Gij lai**：17,901 aen cih, 23,904 aen yinj; fanqcaz index cungj miz, 598 aen cih mbouj miz 直接, yungh 異體字 doiq.
+- **簡繁・異體**：yungh OpenCC 簡繁、香港、臺灣 異體字 doiq; 簡體、繁體、異體字 cungj yawj ndaej (lumj `写`→`寫`→`sij`, `說`→`说`→`coh`, `裡`→`裏`／`里`, `羣`→`群`→`gwnz`); Unicode 相容漢字 yungh NFKC.
 - **Sawndip caeuq PUA**：miz dieg Sawndip yungh Unicode 私用區 (PUA) 碼位, saw neix hix 收錄; gezgoj veh ok `U+XXXXX` caeuq “私用區字”. Cih mbouj miz ndaw saw cix veh hoengz “未收錄”.
-- **Gohcwz caeuq 授權** (yawj `data/NOTICE.txt`):
+- **Gohcwz caeuq 授權** (`data/NOTICE.txt`):
   - [DracoLoong/sawndip-tables](https://github.com/DracoLoong/sawndip-tables)：方塊壯字單字碼表（GPL-3.0），主要 youz 《古壯字字典》 整理；
   - [laubonghaudoi/Chinese_Rime](https://github.com/laubonghaudoi/Chinese_Rime) `sawndip.dict.yaml`：古壯字拼音輸入法碼表（CC-BY-4.0，Jerry You／CCAMC）；
   - [BYVoid/OpenCC](https://github.com/BYVoid/OpenCC)：簡繁 caeuq 港台變體字表（Apache-2.0）。
-- `tools/build_hanzi_data.py` download gij 固定 commit, hap yinj、bae yinj、驗證 yinj, sij ok `data/hanzi.js`。
+- `tools/build_hanzi_data.py` download gij 固定 commit, hap yinj、bae yinj、驗證 yinj, sij ok `data/hanzi.js`; `assets/hanzi.js` hai cix guh fanqcaz index.
 
 ---
 

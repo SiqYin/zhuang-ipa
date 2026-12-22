@@ -5,8 +5,10 @@
   var I18N = window.ZHUANG_I18N || { langs: {} };
   var HAN = window.ZhuangHan || null;
   if (HAN && window.ZHUANG_HAN_DATA) HAN.init(window.ZHUANG_HAN_DATA);
+
   var LANGS = ['zh', 'en', 'ja', 'za'];
   var KEY = 'zhuang-ipa-lang';
+  var VIEW_KEY = 'zhuang-ipa-view';
   var ZH_REGIONS = ['CN', 'HK', 'MO', 'TW'];
   var JA_REGIONS = ['JP'];
   var CN_TIMEZONES = [
@@ -15,12 +17,28 @@
   ];
   var HTML_LANG = { zh: 'zh-Hant', en: 'en', ja: 'ja', za: 'za' };
 
-  var form = document.getElementById('convertForm');
-  var input = document.getElementById('zhuangInput');
-  var convertBtn = document.getElementById('convertBtn');
-  var chipsEl = document.getElementById('chips');
-  var messageEl = document.getElementById('message');
-  var resultEl = document.getElementById('result');
+  /* IPA 查詢介面 */
+  var ipaForm = document.getElementById('ipaForm');
+  var ipaInput = document.getElementById('ipaInput');
+  var ipaBtn = document.getElementById('ipaBtn');
+  var ipaChips = document.getElementById('ipaChips');
+  var ipaMessage = document.getElementById('ipaMessage');
+  var ipaResult = document.getElementById('ipaResult');
+
+  /* 字音查詢介面 */
+  var charForm = document.getElementById('charForm');
+  var charInput = document.getElementById('charInput');
+  var charBtn = document.getElementById('charBtn');
+  var charChips = document.getElementById('charChips');
+  var charMessage = document.getElementById('charMessage');
+  var charResult = document.getElementById('charResult');
+
+  /* 介面切換 */
+  var viewSwitch = document.getElementById('viewSwitch');
+  var viewIndicator = document.getElementById('viewIndicator');
+  var ipaView = document.getElementById('ipaView');
+  var charView = document.getElementById('charView');
+
   var diagEl = document.getElementById('langDiag');
   var modal = document.getElementById('modal');
   var modalClose = document.getElementById('modalClose');
@@ -30,15 +48,14 @@
   var modalTabs = document.getElementById('modalTabs');
   var segIndicator = document.getElementById('segIndicator');
   var langIndicator = document.getElementById('langIndicator');
-  var modeSwitch = document.getElementById('modeSwitch');
-  var modeIndicator = document.getElementById('modeIndicator');
 
   var LANG = 'zh';
-  var LAST = '';
-  var LAST_MODE = 'latin';
-  var LAST_PLAIN = '';
+  var VIEW = 'ipa';
+  var IPA_LAST = '';
+  var IPA_PLAIN = '';
+  var CHAR_LAST = '';
+  var CHAR_PLAIN = '';
   var MODAL_TAB = 'initials';
-  var MODE = 'latin';
 
   function esc(s) {
     return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) {
@@ -95,55 +112,66 @@
     placeIndicator(segIndicator, active, animate);
   }
 
-  function moveModeIndicator(animate) {
-    var active = modeSwitch.querySelector('.seg-btn.active');
-    placeIndicator(modeIndicator, active, animate);
+  function moveViewIndicator(animate) {
+    var active = viewSwitch.querySelector('.view-tab.active');
+    placeIndicator(viewIndicator, active, animate);
   }
 
-  function updateInputChrome() {
-    input.setAttribute('placeholder', t(MODE === 'han' ? 'placeholderHan' : 'placeholder'));
-    input.setAttribute('aria-label', t(MODE === 'han' ? 'inputAriaHan' : 'inputAria'));
-    convertBtn.textContent = t(MODE === 'han' ? 'convertHan' : 'convert');
+  /* ───────── 兩大介面切換 ───────── */
+  function syncViewDom(animate, dir) {
+    var btns = viewSwitch.querySelectorAll('.view-tab');
+    for (var i = 0; i < btns.length; i++) {
+      var on = btns[i].getAttribute('data-view') === VIEW;
+      btns[i].classList.toggle('active', on);
+      btns[i].setAttribute('aria-selected', on ? 'true' : 'false');
+    }
+    var panels = [ipaView, charView];
+    for (var j = 0; j < panels.length; j++) {
+      var p = panels[j];
+      var isActive = (p === ipaView ? 'ipa' : 'char') === VIEW;
+      if (isActive) {
+        p.style.setProperty('--enter-x', dir === 'left' ? '-26px' : '26px');
+        p.classList.remove('active');
+        void p.offsetWidth;
+        p.classList.add('active');
+      } else {
+        p.classList.remove('active');
+      }
+    }
+    document.body.setAttribute('data-view', VIEW);
+    if (animate) {
+      document.body.classList.remove('view-swap');
+      void document.body.offsetWidth;
+      document.body.classList.add('view-swap');
+    }
+    moveViewIndicator(!!animate);
   }
 
-  function renderChips() {
-    var list = t(MODE === 'han' ? 'chipsHan' : 'chips');
-    chipsEl.innerHTML = '<span class="chips-label">' + esc(t('chipsLabel')) + '</span>' +
+  function switchView(view, persist, animate) {
+    if (view !== 'ipa' && view !== 'char') return;
+    if (VIEW === view) {
+      moveViewIndicator(!!animate);
+      return;
+    }
+    var order = { ipa: 0, char: 1 };
+    var dir = order[view] > order[VIEW] ? 'right' : 'left';
+    VIEW = view;
+    if (persist) {
+      try { localStorage.setItem(VIEW_KEY, view); } catch (e) {}
+    }
+    syncViewDom(!!animate, dir);
+  }
+
+  /* ───────── 介面文字 ───────── */
+  function renderChips(which) {
+    var el = which === 'ipa' ? ipaChips : charChips;
+    var list = t(which === 'ipa' ? 'chips' : 'chipsHan');
+    el.innerHTML = '<span class="chips-label">' + esc(t('chipsLabel')) + '</span>' +
       (Array.isArray(list) ? list : []).map(function (q) {
         return '<button type="button" class="chip ripple" data-q="' + esc(q) + '">' + esc(q) + '</button>';
       }).join('');
   }
 
-  function rerunLast() {
-    if (!LAST) return;
-    if (LAST_MODE === 'han') runHan(LAST);
-    else runConvert(LAST);
-  }
-
-  function switchMode(mode, animate) {
-    if (mode !== 'latin' && mode !== 'han') return;
-    if (MODE === mode) {
-      moveModeIndicator(!!animate);
-      return;
-    }
-    MODE = mode;
-    var btns = modeSwitch.querySelectorAll('.seg-btn');
-    for (var i = 0; i < btns.length; i++) {
-      var on = btns[i].getAttribute('data-mode') === mode;
-      btns[i].classList.toggle('active', on);
-      btns[i].setAttribute('aria-selected', on ? 'true' : 'false');
-    }
-    moveModeIndicator(!!animate);
-    updateInputChrome();
-    renderChips();
-    input.value = '';
-    resultEl.innerHTML = '';
-    setMessage('', '');
-    LAST = '';
-    LAST_PLAIN = '';
-  }
-
-  /* ───────── 介面語言 ───────── */
   function applyLang(lang, persist, animate) {
     if (LANGS.indexOf(lang) < 0) lang = 'zh';
     LANG = lang;
@@ -154,18 +182,28 @@
     document.getElementById('titleB').textContent = d.h1b || '';
     document.getElementById('subtitle').textContent = d.subtitle || '';
 
-    var modeLabels = { latin: d.modeLatin || '', han: d.modeHan || '' };
-    var modeBtns = modeSwitch.querySelectorAll('.seg-btn');
-    for (var mb = 0; mb < modeBtns.length; mb++) {
-      var mkey = modeBtns[mb].getAttribute('data-mode');
-      modeBtns[mb].textContent = modeLabels[mkey] || '';
-      var mOn = mkey === MODE;
-      modeBtns[mb].classList.toggle('active', mOn);
-      modeBtns[mb].setAttribute('aria-selected', mOn ? 'true' : 'false');
+    var vbtns = viewSwitch.querySelectorAll('.view-tab');
+    for (var v = 0; v < vbtns.length; v++) {
+      var vkey = vbtns[v].getAttribute('data-view');
+      var titleEl = vbtns[v].querySelector('[data-role="title"]');
+      var subEl = vbtns[v].querySelector('[data-role="sub"]');
+      if (titleEl) titleEl.textContent = vkey === 'ipa' ? (d.viewIpa || '') : (d.viewChar || '');
+      if (subEl) subEl.textContent = vkey === 'ipa' ? (d.viewIpaSub || '') : (d.viewCharSub || '');
+      var von = vkey === VIEW;
+      vbtns[v].classList.toggle('active', von);
+      vbtns[v].setAttribute('aria-selected', von ? 'true' : 'false');
     }
-    modeSwitch.setAttribute('aria-label', d.modeAria || '');
-    updateInputChrome();
-    renderChips();
+    viewSwitch.setAttribute('aria-label', d.viewAria || '');
+
+    ipaInput.setAttribute('placeholder', d.placeholder || '');
+    ipaInput.setAttribute('aria-label', d.inputAria || '');
+    ipaBtn.textContent = d.convert || '';
+    renderChips('ipa');
+
+    charInput.setAttribute('placeholder', d.placeholderHan || '');
+    charInput.setAttribute('aria-label', d.inputAriaHan || '');
+    charBtn.textContent = d.convertHan || '';
+    renderChips('char');
 
     document.getElementById('schemeText').textContent = d.schemeBar || '';
     document.getElementById('schemeMore').textContent = d.schemeMore || '';
@@ -186,16 +224,17 @@
     }
     if (modal.classList.contains('open')) buildModal();
     moveLangIndicator(!!animate);
-    moveModeIndicator(!!animate);
+    moveViewIndicator(!!animate);
     if (animate) {
       document.body.classList.remove('lang-swap');
       void document.body.offsetWidth;
       document.body.classList.add('lang-swap');
     }
-    rerunLast();
+    if (IPA_LAST) runIPA(IPA_LAST);
+    if (CHAR_LAST) runChar(CHAR_LAST);
   }
 
-  /* 系統語言：壯語 → za；簡繁中文及變體 → zh；日語 → ja；其餘交由 IP 判定 */
+  /* ───────── 語言判定 ───────── */
   function sysLang() {
     var ls = (navigator.languages && navigator.languages.length) ? navigator.languages : [navigator.language || ''];
     for (var i = 0; i < ls.length; i++) {
@@ -322,12 +361,35 @@
     }
   }
 
-  /* ───────── 轉寫與渲染 ───────── */
-  function setMessage(text, cls) {
-    messageEl.className = 'message' + (cls ? ' ' + cls : '');
-    messageEl.textContent = text || '';
+  /* ───────── 訊息與複製 ───────── */
+  function setMessage(el, text, cls) {
+    el.className = 'message' + (cls ? ' ' + cls : '');
+    el.textContent = text || '';
   }
 
+  function copyText(text) {
+    if (navigator.clipboard && window.isSecureContext) {
+      return navigator.clipboard.writeText(text).then(function () { return true; }, function () { return fallbackCopy(text); });
+    }
+    return Promise.resolve(fallbackCopy(text));
+  }
+
+  function fallbackCopy(text) {
+    try {
+      var ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      var ok = document.execCommand('copy');
+      document.body.removeChild(ta);
+      return ok;
+    } catch (e) { return false; }
+  }
+
+  /* ───────── 音標查詢介面 ───────── */
   function buildResultHtml(res) {
     var line = '';
     res.items.forEach(function (it) {
@@ -386,31 +448,30 @@
       '</section>';
   }
 
-  function runConvert(raw) {
-    LAST = String(raw == null ? '' : raw);
-    LAST_MODE = 'latin';
-    resultEl.innerHTML = '';
-    if (!LAST.trim()) {
-      LAST_PLAIN = '';
-      setMessage(t('emptyMessage'), 'info');
+  function runIPA(raw) {
+    IPA_LAST = String(raw == null ? '' : raw);
+    ipaResult.innerHTML = '';
+    if (!IPA_LAST.trim()) {
+      IPA_PLAIN = '';
+      setMessage(ipaMessage, t('emptyMessage'), 'info');
       return;
     }
-    var res = Z.convert(LAST);
+    var res = Z.convert(IPA_LAST);
     if (res.syllableCount === 0 && res.invalidCount === 0) {
-      LAST_PLAIN = '';
-      setMessage(t('emptyMessage'), 'info');
+      IPA_PLAIN = '';
+      setMessage(ipaMessage, t('emptyMessage'), 'info');
       return;
     }
-    LAST_PLAIN = Z.toPlainText(res);
-    resultEl.innerHTML = buildResultHtml(res);
+    IPA_PLAIN = Z.toPlainText(res);
+    ipaResult.innerHTML = buildResultHtml(res);
     if (res.invalidCount > 0) {
-      setMessage(t('invalidSummary', { n: res.invalidCount }), 'error');
+      setMessage(ipaMessage, t('invalidSummary', { n: res.invalidCount }), 'error');
     } else {
-      setMessage(t('okSummary', { n: res.syllableCount }), 'ok');
+      setMessage(ipaMessage, t('okSummary', { n: res.syllableCount }), 'ok');
     }
   }
 
-  /* ───────── 漢字・方塊壯字字音 ───────── */
+  /* ───────── 字音查詢介面：漢字・方塊壯字 → 壯文 ───────── */
   function glyphHtml(ch, pua) {
     var html = '<div class="han-glyph">';
     html += '<span class="glyph-char">' + esc(ch) + '</span>';
@@ -493,55 +554,135 @@
     }).join('\n');
   }
 
-  function runHan(raw) {
-    LAST = String(raw == null ? '' : raw);
-    LAST_MODE = 'han';
-    resultEl.innerHTML = '';
-    if (!LAST.trim() || !HAN) {
-      LAST_PLAIN = '';
-      setMessage(t('hanEmpty'), 'info');
+  function runHanLookup(raw) {
+    if (!HAN) {
+      CHAR_PLAIN = '';
+      setMessage(charMessage, t('hanEmpty'), 'info');
       return;
     }
-    var entries = HAN.lookupText(LAST);
+    var entries = HAN.lookupText(raw);
     if (!entries.length) {
-      LAST_PLAIN = '';
-      setMessage(t('hanEmpty'), 'info');
+      CHAR_PLAIN = '';
+      setMessage(charMessage, t('hanEmpty'), 'info');
       return;
     }
     var missing = 0;
     entries.forEach(function (entry) {
       if (!validReadings(entry).length) missing += 1;
     });
-    LAST_PLAIN = buildHanPlain(entries);
-    resultEl.innerHTML = buildHanResultHtml(entries);
-    setMessage(t('hanSummary', { n: entries.length, m: missing }), missing > 0 ? 'error' : 'ok');
+    CHAR_PLAIN = buildHanPlain(entries);
+    charResult.innerHTML = buildHanResultHtml(entries);
+    setMessage(charMessage, t('hanSummary', { n: entries.length, m: missing }), missing > 0 ? 'error' : 'ok');
   }
 
-  function runCurrent(raw) {
-    if (MODE === 'han') runHan(raw);
-    else runConvert(raw);
+  /* ───────── 字音查詢介面：拉丁壯文 → 漢字・方塊壯字（反查） ───────── */
+  function looksLikeLatin(s) {
+    var str = String(s == null ? '' : s);
+    if (!/[A-Za-z]/.test(str)) return false;
+    var rest = str.replace(/[A-Za-z0-9\s\p{P}\p{S}]/gu, '');
+    return rest.length === 0;
   }
 
-  function copyText(text) {
-    if (navigator.clipboard && window.isSecureContext) {
-      return navigator.clipboard.writeText(text).then(function () { return true; }, function () { return fallbackCopy(text); });
+  function charChipHtml(ch) {
+    var cp = ch.codePointAt(0);
+    var pua = HAN ? HAN.isPua(cp) : false;
+    var label = pua ? ('U+' + cp.toString(16).toUpperCase()) : ch;
+    return '<button type="button" class="char-chip ripple' + (pua ? ' pua' : '') + '"' +
+      ' data-char="' + esc(ch) + '" title="' + esc(t('charChipTitle')) + '">' + esc(label) + '</button>';
+  }
+
+  function buildReverseHtml(groups) {
+    var cards = '';
+    groups.forEach(function (g, idx) {
+      var delay = (idx * 36) + 'ms';
+      if (g.bad) {
+        cards += '<div class="rev-card bad" style="animation-delay:' + delay + '">' +
+          '<div class="rev-head">' +
+            '<span class="rev-syllable">' + esc(g.raw) + '</span>' +
+            '<span class="rev-arrow">→</span>' +
+            '<span class="bad-note">' + esc(g.note) + '</span>' +
+          '</div></div>';
+        return;
+      }
+      var head = '<div class="rev-head">' +
+        '<span class="rev-syllable">' + esc(g.src) + '</span>' +
+        '<span class="rev-arrow">→</span>' +
+        '<span class="rev-ipa">' + esc(g.syl.ipa) + '<sup>' + esc(g.syl.toneValue) + '</sup></span>' +
+        '<span class="tone-tag ' + toneClass(g.syl.tone) + '">' + esc(toneName(g.syl.tone)) + ' ' + esc(g.syl.toneValue) + '</span>';
+      if (g.chars.length) {
+        head += '<span class="rev-count">' + esc(t('charCount', { n: g.chars.length })) + '</span></div>';
+        cards += '<div class="rev-card" style="animation-delay:' + delay + '">' + head +
+          '<div class="char-grid">' + g.chars.map(charChipHtml).join('') + '</div></div>';
+      } else {
+        head += '</div><div class="rev-empty">' + esc(t('hanUnlisted')) + '</div>';
+        cards += '<div class="rev-card bad" style="animation-delay:' + delay + '">' + head + '</div>';
+      }
+    });
+
+    return '<section class="result-card rev-result">' +
+      '<div class="result-head">' +
+        '<div class="result-label">' + esc(t('reverseTitle')) + '</div>' +
+        '<button type="button" class="copy-btn ripple">' + esc(t('copy')) + '</button>' +
+      '</div>' +
+      '<div class="han-hint">' + esc(t('reverseNote')) + '</div>' +
+      '<div class="han-list">' + cards + '</div>' +
+      '</section>';
+  }
+
+  function buildReversePlain(groups) {
+    return groups.map(function (g) {
+      if (g.bad) return g.raw + '\t' + g.note;
+      var head = g.src + ' [' + g.syl.ipaTone + ']\t';
+      if (!g.chars.length) return head + t('hanUnlisted');
+      return head + g.chars.map(function (ch) {
+        var cp = ch.codePointAt(0);
+        return (HAN && HAN.isPua(cp)) ? ('U+' + cp.toString(16).toUpperCase()) : ch;
+      }).join(' ');
+    }).join('\n');
+  }
+
+  function runReverse(raw) {
+    var res = Z.convert(raw);
+    var groups = [];
+    var total = 0;
+    var missing = 0;
+
+    res.items.forEach(function (it) {
+      if (it.type !== 'token') return;
+      if (!it.valid) {
+        total += 1;
+        missing += 1;
+        groups.push({ bad: true, raw: it.raw, note: t('invalidNote') });
+        return;
+      }
+      it.syllables.forEach(function (s) {
+        total += 1;
+        var chars = HAN ? HAN.reverseLookup(s.src) : [];
+        if (!chars.length) missing += 1;
+        groups.push({ bad: false, src: s.src, syl: s, chars: chars });
+      });
+    });
+
+    if (!groups.length) {
+      CHAR_PLAIN = '';
+      setMessage(charMessage, t('hanEmpty'), 'info');
+      return;
     }
-    return Promise.resolve(fallbackCopy(text));
+    CHAR_PLAIN = buildReversePlain(groups);
+    charResult.innerHTML = buildReverseHtml(groups);
+    setMessage(charMessage, t('reverseSummary', { n: total, m: missing }), missing > 0 ? 'error' : 'ok');
   }
 
-  function fallbackCopy(text) {
-    try {
-      var ta = document.createElement('textarea');
-      ta.value = text;
-      ta.setAttribute('readonly', '');
-      ta.style.position = 'fixed';
-      ta.style.opacity = '0';
-      document.body.appendChild(ta);
-      ta.select();
-      var ok = document.execCommand('copy');
-      document.body.removeChild(ta);
-      return ok;
-    } catch (e) { return false; }
+  function runChar(raw) {
+    CHAR_LAST = String(raw == null ? '' : raw);
+    charResult.innerHTML = '';
+    if (!CHAR_LAST.trim()) {
+      CHAR_PLAIN = '';
+      setMessage(charMessage, t('hanEmpty'), 'info');
+      return;
+    }
+    if (looksLikeLatin(CHAR_LAST)) runReverse(CHAR_LAST);
+    else runHanLookup(CHAR_LAST);
   }
 
   /* ───────── 音系對話框（分頁氣泡） ───────── */
@@ -652,23 +793,43 @@
   });
 
   /* ───────── 事件 ───────── */
-  form.addEventListener('submit', function (e) {
+  ipaForm.addEventListener('submit', function (e) {
     e.preventDefault();
-    runCurrent(input.value);
+    runIPA(ipaInput.value);
   });
 
-  chipsEl.addEventListener('click', function (e) {
+  ipaInput.addEventListener('keydown', function (e) {
+    if (e.key === 'Enter' && !e.shiftKey && !e.isComposing && e.keyCode !== 229) {
+      e.preventDefault();
+      runIPA(ipaInput.value);
+    }
+  });
+
+  ipaChips.addEventListener('click', function (e) {
     var b = e.target.closest ? e.target.closest('.chip') : null;
     if (!b) return;
-    input.value = b.getAttribute('data-q') || '';
-    runCurrent(input.value);
-    try { input.focus(); } catch (e2) {}
+    ipaInput.value = b.getAttribute('data-q') || '';
+    runIPA(ipaInput.value);
+    try { ipaInput.focus(); } catch (e2) {}
   });
 
-  modeSwitch.addEventListener('click', function (e) {
-    var b = e.target.closest ? e.target.closest('.seg-btn') : null;
+  charForm.addEventListener('submit', function (e) {
+    e.preventDefault();
+    runChar(charInput.value);
+  });
+
+  charChips.addEventListener('click', function (e) {
+    var b = e.target.closest ? e.target.closest('.chip') : null;
     if (!b) return;
-    switchMode(b.getAttribute('data-mode'), true);
+    charInput.value = b.getAttribute('data-q') || '';
+    runChar(charInput.value);
+    try { charInput.focus(); } catch (e2) {}
+  });
+
+  viewSwitch.addEventListener('click', function (e) {
+    var b = e.target.closest ? e.target.closest('.view-tab') : null;
+    if (!b) return;
+    switchView(b.getAttribute('data-view'), true, true);
   });
 
   document.getElementById('langSwitcher').addEventListener('click', function (e) {
@@ -678,10 +839,33 @@
     if (lang && LANGS.indexOf(lang) >= 0) applyLang(lang, true, true);
   });
 
-  resultEl.addEventListener('click', function (e) {
+  ipaResult.addEventListener('click', function (e) {
     var btn = e.target.closest ? e.target.closest('.copy-btn') : null;
     if (!btn) return;
-    copyText(LAST_PLAIN).then(function (ok) {
+    copyText(IPA_PLAIN).then(function (ok) {
+      btn.textContent = ok ? t('copied') : t('copy');
+      if (ok) {
+        setTimeout(function () {
+          if (btn.isConnected) btn.textContent = t('copy');
+        }, 1600);
+      }
+    });
+  });
+
+  charResult.addEventListener('click', function (e) {
+    var chip = e.target.closest ? e.target.closest('.char-chip') : null;
+    if (chip) {
+      var ch = chip.getAttribute('data-char') || '';
+      if (ch) {
+        charInput.value = ch;
+        runChar(charInput.value);
+        try { charInput.focus(); } catch (e2) {}
+      }
+      return;
+    }
+    var btn = e.target.closest ? e.target.closest('.copy-btn') : null;
+    if (!btn) return;
+    copyText(CHAR_PLAIN).then(function (ok) {
       btn.textContent = ok ? t('copied') : t('copy');
       if (ok) {
         setTimeout(function () {
@@ -708,18 +892,22 @@
 
   window.addEventListener('resize', function () {
     moveLangIndicator(false);
-    moveModeIndicator(false);
+    moveViewIndicator(false);
     if (modal.classList.contains('open')) moveSegIndicator(false);
   });
 
   if (document.fonts && document.fonts.ready) {
     document.fonts.ready.then(function () {
       moveLangIndicator(false);
-      moveModeIndicator(false);
+      moveViewIndicator(false);
       if (modal.classList.contains('open')) moveSegIndicator(false);
     });
   }
 
   /* ───────── 啟動 ───────── */
+  var savedView = null;
+  try { savedView = localStorage.getItem(VIEW_KEY); } catch (e) {}
+  VIEW = savedView === 'char' ? 'char' : 'ipa';
+  syncViewDom(false, null);
   if (Z) initLang();
 })();

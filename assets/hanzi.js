@@ -11,11 +11,27 @@
   'use strict';
 
   var DATA = { readings: {}, variants: {} };
+  var REVERSE = Object.create(null);
+
+  function buildReverse() {
+    REVERSE = Object.create(null);
+    var chars = Object.keys(DATA.readings);
+    for (var i = 0; i < chars.length; i++) {
+      var ch = chars[i];
+      var rs = DATA.readings[ch] || [];
+      for (var j = 0; j < rs.length; j++) {
+        var r = rs[j];
+        if (!REVERSE[r]) REVERSE[r] = [];
+        if (REVERSE[r].indexOf(ch) < 0) REVERSE[r].push(ch);
+      }
+    }
+  }
 
   function init(data) {
     DATA = data || { readings: {}, variants: {} };
     if (!DATA.readings) DATA.readings = {};
     if (!DATA.variants) DATA.variants = {};
+    buildReverse();
   }
 
   function codePoint(ch) {
@@ -122,11 +138,19 @@
     return entries;
   }
 
+  function reverseLookup(reading) {
+    var r = String(reading == null ? '' : reading).trim().toLowerCase();
+    if (!r) return [];
+    var list = REVERSE[r];
+    return list ? list.slice() : [];
+  }
+
   return {
     init: init,
     isPua: isPua,
     isIgnorable: isIgnorable,
     lookupChar: lookupChar,
-    lookupText: lookupText
+    lookupText: lookupText,
+    reverseLookup: reverseLookup
   };
 });
