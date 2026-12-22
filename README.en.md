@@ -6,7 +6,7 @@
 
 - **Live site**: <https://siqyin.github.io/zhuang-ipa/>
 - **Languages**: 中文 · Vahcuengh · English · 日本語
-- **Palette**: vermilion `#B03A2E` · paper white `#FCFAF5` · pale blue `#E9F4F9` · gold `#B4924F`
+- **Design**: Material You bubble style inspired by Zhuang brocade and five-colour glutinous rice — brocade rose `#9B3A58`, indigo `#2F5E8E`, turmeric gold `#8A5A00`, purple `#6B4C8C`, betel-leaf green `#2E6B4F` on rice white `#FFF8F5`; ripples, sliding bubbles and springy transitions on presses and switches, with automatic dark theme
 - **Phonology**: based on the general phonology and IPA correspondences presented in *Zhuang Yuwen* (《壯語文》, 1.8)
 - **Input**: Latin Zhuang in any case; joined compounds are segmented into syllables automatically
 
@@ -36,7 +36,7 @@ The site is a purely static single-page application with no backend, ready to be
 - **Spelling check**: syllables that cannot be parsed under the orthography (e.g. `gouxx`) are highlighted in red, with “Possibly misspelled” shown both inline and in the breakdown; all other valid syllables are still transcribed.
 - **Case-insensitive**: `Gou`, `GOU` and `gou` all transcribe to `kou²⁴`; joined compounds such as `Bouxcuengh` and `Vahcuengh` are segmented automatically.
 - **One-click examples**: click an example chip to fill the input and transcribe it.
-- **Phonology chart**: the bar “Zhuang orthography ↔ IPA chart” opens a modal with the full onset, final and tone tables.
+- **Phonology chart**: the bar “Zhuang orthography ↔ IPA chart” opens a modal with bubble tabs for the full onset, final and tone tables.
 - **Copy result**: copy the plain-text IPA result with one click.
 
 ---
@@ -151,6 +151,7 @@ Zhuang is rarely present in system language lists, so users will usually switch 
 │   ├── style.css         # styles
 │   ├── app.js            # language detection, rendering and interaction
 │   ├── zhuang-ipa.js     # Zhuang → IPA core (browser / Node shared)
+│   ├── logo.svg          # eight-petal brocade flower logo
 │   └── favicon.svg
 ├── data/
 │   └── i18n.js           # interface strings in four languages

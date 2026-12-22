@@ -25,10 +25,14 @@
   var modalTitle = document.getElementById('modalTitle');
   var modalLead = document.getElementById('modalLead');
   var modalBody = document.getElementById('modalBody');
+  var modalTabs = document.getElementById('modalTabs');
+  var segIndicator = document.getElementById('segIndicator');
+  var langIndicator = document.getElementById('langIndicator');
 
   var LANG = 'zh';
   var LAST = '';
   var LAST_PLAIN = '';
+  var MODAL_TAB = 'initials';
 
   function esc(s) {
     return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) {
@@ -55,8 +59,38 @@
     return (Array.isArray(names) && names[idx] != null) ? names[idx] : String(id);
   }
 
+  function toneClass(id) {
+    if (id === '1' || id === '2') return 'tone-a';
+    if (id === '3' || id === '4') return 'tone-b';
+    if (id === '5' || id === '6') return 'tone-c';
+    if (id === '7L' || id === '7S') return 'tone-d';
+    return 'tone-e';
+  }
+
+  /* ───────── 氣泡指示器 ───────── */
+  function placeIndicator(indicator, btn, animate) {
+    if (!indicator || !btn) return;
+    if (!animate) indicator.style.transition = 'none';
+    indicator.style.width = btn.offsetWidth + 'px';
+    indicator.style.transform = 'translateX(' + btn.offsetLeft + 'px)';
+    if (!animate) {
+      void indicator.offsetWidth;
+      indicator.style.transition = '';
+    }
+  }
+
+  function moveLangIndicator(animate) {
+    var active = document.querySelector('#langSwitcher button[aria-pressed="true"]');
+    placeIndicator(langIndicator, active, animate);
+  }
+
+  function moveSegIndicator(animate) {
+    var active = modalTabs.querySelector('.seg-btn.active');
+    placeIndicator(segIndicator, active, animate);
+  }
+
   /* ───────── 介面語言 ───────── */
-  function applyLang(lang, persist) {
+  function applyLang(lang, persist, animate) {
     if (LANGS.indexOf(lang) < 0) lang = 'zh';
     LANG = lang;
     document.documentElement.lang = HTML_LANG[lang] || 'zh-Hant';
@@ -70,7 +104,7 @@
     convertBtn.textContent = d.convert || '';
     chipsEl.innerHTML = '<span class="chips-label">' + esc(d.chipsLabel || '') + '</span>' +
       (d.chips || []).map(function (q) {
-        return '<button type="button" class="chip" data-q="' + esc(q) + '">' + esc(q) + '</button>';
+        return '<button type="button" class="chip ripple" data-q="' + esc(q) + '">' + esc(q) + '</button>';
       }).join('');
     document.getElementById('schemeText').textContent = d.schemeBar || '';
     document.getElementById('schemeMore').textContent = d.schemeMore || '';
@@ -90,6 +124,12 @@
       try { localStorage.setItem(KEY, lang); } catch (e) {}
     }
     if (modal.classList.contains('open')) buildModal();
+    moveLangIndicator(!!animate);
+    if (animate) {
+      document.body.classList.remove('lang-swap');
+      void document.body.offsetWidth;
+      document.body.classList.add('lang-swap');
+    }
     if (LAST) runConvert(LAST);
   }
 
@@ -178,7 +218,7 @@
       }
     } catch (e) {}
     if (forced) {
-      applyLang(forced, false);
+      applyLang(forced, false, false);
       langDiag({ reason: 'url', lang: forced });
       return;
     }
@@ -186,14 +226,14 @@
     var saved = null;
     try { saved = localStorage.getItem(KEY); } catch (e) {}
     if (saved && LANGS.indexOf(saved) >= 0) {
-      applyLang(saved, false);
+      applyLang(saved, false, false);
       langDiag({ reason: 'manual', lang: saved });
       return;
     }
 
     var sys = sysLang();
     if (sys) {
-      applyLang(sys, false);
+      applyLang(sys, false, false);
       langDiag({ reason: 'system', lang: sys, languages: joinLangs() });
       return;
     }
@@ -205,7 +245,7 @@
       ipLang(function (country) {
         var vpn = isVpnSuspected(country);
         var lang = vpn ? 'zh' : (country ? regionLang(country) : 'en');
-        applyLang(lang, false);
+        applyLang(lang, false, false);
         langDiag({
           reason: vpn ? 'vpn' : 'ip',
           country: country || '-',
@@ -215,7 +255,7 @@
         });
       });
     } else {
-      applyLang('en', false);
+      applyLang('en', false, false);
       langDiag({ reason: 'offline', lang: 'en' });
     }
   }
@@ -247,10 +287,12 @@
     });
 
     var rows = '';
+    var rowIndex = 0;
     res.items.forEach(function (it) {
       if (it.type !== 'token') return;
       if (!it.valid) {
-        rows += '<div class="syl-row bad">' +
+        var badDelay = (rowIndex++ * 38) + 'ms';
+        rows += '<div class="syl-row bad" style="animation-delay:' + badDelay + '">' +
           '<span class="syl-src">' + esc(it.raw) + '</span>' +
           '<span class="syl-arrow">→</span>' +
           '<span class="bad-note">' + esc(t('invalidNote')) + '</span>' +
@@ -258,11 +300,12 @@
         return;
       }
       it.syllables.forEach(function (s) {
-        rows += '<div class="syl-row">' +
+        var delay = (rowIndex++ * 38) + 'ms';
+        rows += '<div class="syl-row" style="animation-delay:' + delay + '">' +
           '<span class="syl-src">' + esc(s.src) + '</span>' +
           '<span class="syl-arrow">→</span>' +
           '<span class="syl-ipa">' + esc(s.ipa) + '<sup>' + esc(s.toneValue) + '</sup></span>' +
-          '<span class="tone-tag">' + esc(toneName(s.tone)) + ' ' + esc(s.toneValue) + '</span>' +
+          '<span class="tone-tag ' + toneClass(s.tone) + '">' + esc(toneName(s.tone)) + ' ' + esc(s.toneValue) + '</span>' +
           '<span class="kv">' + esc(s.onset || 'Ø') + ' + ' + esc(s.final) + '</span>' +
           '</div>';
       });
@@ -271,7 +314,7 @@
     return '<section class="result-card">' +
       '<div class="result-head">' +
         '<div class="result-label">' + esc(t('resultTitle')) + '</div>' +
-        '<button type="button" class="copy-btn">' + esc(t('copy')) + '</button>' +
+        '<button type="button" class="copy-btn ripple">' + esc(t('copy')) + '</button>' +
       '</div>' +
       '<div class="ipa-line" id="ipaLine">' + line + '</div>' +
       '<div class="breakdown">' +
@@ -326,31 +369,42 @@
     } catch (e) { return false; }
   }
 
-  /* ───────── 音系浮窗 ───────── */
+  /* ───────── 音系對話框（分頁氣泡） ───────── */
   function buildModal() {
     modalTitle.textContent = t('modalTitle');
     modalLead.textContent = t('modalLead');
 
-    var h = '';
-    h += '<div class="phon-section"><h3>' + esc(t('modalInitials')) + '</h3><div class="phon-grid">';
+    var labels = {
+      initials: t('modalInitials'),
+      finals: t('modalFinals'),
+      tones: t('modalTones')
+    };
+    var btns = modalTabs.querySelectorAll('.seg-btn');
+    for (var i = 0; i < btns.length; i++) {
+      var key = btns[i].getAttribute('data-tab');
+      btns[i].textContent = labels[key] || '';
+      var on = key === MODAL_TAB;
+      btns[i].classList.toggle('active', on);
+      btns[i].setAttribute('aria-selected', on ? 'true' : 'false');
+    }
+
+    var initialsHtml = '<div class="phon-group"><div class="phon-grid">';
     Z.onsetList.forEach(function (o) {
-      h += '<span class="phon-item"><b>' + esc(o.z) + '</b><span>' + esc(o.ipa) + '</span></span>';
+      initialsHtml += '<span class="phon-item"><b>' + esc(o.z) + '</b><span>' + esc(o.ipa) + '</span></span>';
     });
-    h += '<span class="phon-item" title="' + esc(t('zeroOnset')) + '"><b>Ø</b><span>∅</span></span>';
-    h += '</div></div>';
+    initialsHtml += '<span class="phon-item" title="' + esc(t('zeroOnset')) + '"><b>Ø</b><span>∅</span></span>';
+    initialsHtml += '</div></div>';
 
-    h += '<div class="phon-section"><h3>' + esc(t('modalFinals')) + '</h3>';
+    var finalsHtml = '';
     Z.finalGroups.forEach(function (g) {
-      h += '<div class="phon-sub"><div class="phon-sub-title">' + esc(t(g.labelKey)) + '</div><div class="phon-grid">';
+      finalsHtml += '<div class="phon-sub"><div class="phon-sub-title">' + esc(t(g.labelKey)) + '</div><div class="phon-grid">';
       g.entries.forEach(function (e) {
-        h += '<span class="phon-item"><b>' + esc(e.z) + '</b><span>' + esc(e.ipa) + '</span></span>';
+        finalsHtml += '<span class="phon-item"><b>' + esc(e.z) + '</b><span>' + esc(e.ipa) + '</span></span>';
       });
-      h += '</div></div>';
+      finalsHtml += '</div></div>';
     });
-    h += '</div>';
 
-    h += '<div class="phon-section"><h3>' + esc(t('modalTones')) + '</h3>' +
-      '<div class="tone-table"><table><thead><tr>' +
+    var tonesHtml = '<div class="tone-table"><table><thead><tr>' +
       '<th>' + esc(t('toneColCategory')) + '</th>' +
       '<th>' + esc(t('toneColMark')) + '</th>' +
       '<th>' + esc(t('toneColValue')) + '</th>' +
@@ -359,14 +413,34 @@
     Z.toneTable.forEach(function (row) {
       var ex = Z.parseSyllable(row.example);
       var exHtml = esc(row.example) + (ex ? ' [' + esc(ex.ipa) + '<sup>' + esc(ex.toneValue) + '</sup>]' : '');
-      h += '<tr><td>' + esc(toneName(row.id)) + '</td>' +
+      tonesHtml += '<tr><td>' + esc(toneName(row.id)) + '</td>' +
         '<td>' + esc(row.letter || t('toneUnmarked')) + '</td>' +
         '<td>' + esc(Z.toneValues[row.id]) + '</td>' +
         '<td>' + exHtml + '</td></tr>';
     });
-    h += '</tbody></table></div></div>';
+    tonesHtml += '</tbody></table></div>';
 
-    modalBody.innerHTML = h;
+    modalBody.innerHTML =
+      '<div class="tab-panel' + (MODAL_TAB === 'initials' ? ' active' : '') + '" data-panel="initials">' + initialsHtml + '</div>' +
+      '<div class="tab-panel' + (MODAL_TAB === 'finals' ? ' active' : '') + '" data-panel="finals">' + finalsHtml + '</div>' +
+      '<div class="tab-panel' + (MODAL_TAB === 'tones' ? ' active' : '') + '" data-panel="tones">' + tonesHtml + '</div>';
+    moveSegIndicator(false);
+  }
+
+  function switchTab(tab) {
+    if (tab === MODAL_TAB) return;
+    MODAL_TAB = tab;
+    var btns = modalTabs.querySelectorAll('.seg-btn');
+    for (var i = 0; i < btns.length; i++) {
+      var on = btns[i].getAttribute('data-tab') === tab;
+      btns[i].classList.toggle('active', on);
+      btns[i].setAttribute('aria-selected', on ? 'true' : 'false');
+    }
+    var panels = modalBody.querySelectorAll('.tab-panel');
+    for (var j = 0; j < panels.length; j++) {
+      panels[j].classList.toggle('active', panels[j].getAttribute('data-panel') === tab);
+    }
+    moveSegIndicator(true);
   }
 
   function openModal() {
@@ -374,13 +448,33 @@
     modal.classList.add('open');
     modal.setAttribute('aria-hidden', 'false');
     document.body.classList.add('modal-open');
+    try { modalClose.focus({ preventScroll: true }); } catch (e) {}
+    requestAnimationFrame(function () { moveSegIndicator(false); });
   }
 
   function closeModal() {
     modal.classList.remove('open');
     modal.setAttribute('aria-hidden', 'true');
     document.body.classList.remove('modal-open');
+    try { document.getElementById('schemeOpen').focus({ preventScroll: true }); } catch (e) {}
   }
+
+  /* ───────── 漣漪 ───────── */
+  document.addEventListener('pointerdown', function (e) {
+    var target = e.target && e.target.closest ? e.target.closest('.ripple') : null;
+    if (!target) return;
+    var rect = target.getBoundingClientRect();
+    var size = Math.max(rect.width, rect.height) * 2.1;
+    var wave = document.createElement('span');
+    wave.className = 'ripple-wave';
+    wave.style.width = wave.style.height = size + 'px';
+    wave.style.left = (e.clientX - rect.left - size / 2) + 'px';
+    wave.style.top = (e.clientY - rect.top - size / 2) + 'px';
+    target.appendChild(wave);
+    wave.addEventListener('animationend', function () {
+      if (wave.parentNode) wave.parentNode.removeChild(wave);
+    });
+  });
 
   /* ───────── 事件 ───────── */
   form.addEventListener('submit', function (e) {
@@ -400,7 +494,7 @@
     var b = e.target.closest ? e.target.closest('button') : null;
     if (!b) return;
     var lang = b.getAttribute('data-lang');
-    if (lang && LANGS.indexOf(lang) >= 0) applyLang(lang, true);
+    if (lang && LANGS.indexOf(lang) >= 0) applyLang(lang, true, true);
   });
 
   resultEl.addEventListener('click', function (e) {
@@ -416,6 +510,12 @@
     });
   });
 
+  modalTabs.addEventListener('click', function (e) {
+    var b = e.target.closest ? e.target.closest('.seg-btn') : null;
+    if (!b) return;
+    switchTab(b.getAttribute('data-tab'));
+  });
+
   document.getElementById('schemeOpen').addEventListener('click', openModal);
   modalClose.addEventListener('click', closeModal);
   modal.addEventListener('click', function (e) {
@@ -424,6 +524,18 @@
   document.addEventListener('keydown', function (e) {
     if (e.key === 'Escape' && modal.classList.contains('open')) closeModal();
   });
+
+  window.addEventListener('resize', function () {
+    moveLangIndicator(false);
+    if (modal.classList.contains('open')) moveSegIndicator(false);
+  });
+
+  if (document.fonts && document.fonts.ready) {
+    document.fonts.ready.then(function () {
+      moveLangIndicator(false);
+      if (modal.classList.contains('open')) moveSegIndicator(false);
+    });
+  }
 
   /* ───────── 啟動 ───────── */
   if (Z) initLang();

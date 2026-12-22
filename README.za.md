@@ -6,7 +6,7 @@
 
 - **Cangzdiuq gwnz muengx**：<https://siqyin.github.io/zhuang-ipa/>
 - **Yijyenz gwnz mienh**：中文 · Vahcuengh · English · 日本語
-- **Gij saek**：朱紅 `#B03A2E` · 素白 `#FCFAF5` · 淡青 `#E9F4F9` · 金 `#B4924F`
+- **Gij yiengh**：Material You bubble style；gij saek ciu 壯錦 caeuq 五色糯米飯——壯錦玫紅 `#9B3A58`、藍靛 `#2F5E8E`、薑黃 `#8A5A00`、紫蕃 `#6B4C8C`、柊葉綠 `#2E6B4F`，米白底 `#FFF8F5`；按鈕 caeuq 切換 miz ripple、滑動氣泡 caeuq 彈性動畫，hix ciu hidungj 深色主題
 - **Yinhi**：ciu 《壯語文》（1.8）gij yinhi doengj yungh caeuq Guekgiz Yimbiau doigeq
 - **Sij haeuj**：Sawcuengh Lajdingh cih hung cih iq cungj yungh ndaej; saw sij lienz cix gag faen baenz yincij
 
@@ -36,7 +36,7 @@ Cangzdiuq neix dwg aen cangzdiuq ndeu, mbouj yungh houhduan (后端), youq GitHu
 - **Sij loek yawj**：Yincij mbouj hab Sawcuengh (lumj `gouxx`) cix veh hoengz, youq seizde caeuq ndaw yincij duigeq naeuz “Hoznengz sij miz loek”; gij yincij wnq hab Sawcuengh cix cienjsij baenz IPA.
 - **Cih hung cih iq**：`Gou`、`GOU`、`gou` cungj cienjsij baenz `kou²⁴`; saw sij lienz (lumj `Bouxcuengh`、`Vahcuengh`) cix gag faen baenz yincij.
 - **Lumjneix diemj couh haeuj**：Diemj aen ndeu ndaw “Lumjneix” cix saw haeuj ndaw gvan caeuq cienjsij.
-- **Yinhi duigeq biuj**：Diemj “Sawcuengh caeuq Guekgiz Yimbiau duigeq biuj” cix yawj sengmuj、yunmuj caeuq diuh.
+- **Yinhi duigeq biuj**：Diemj “Sawcuengh caeuq Guekgiz Yimbiau duigeq biuj”, ndaej yungh bubble tab cienj daeuj yawj sengmuj、yunmuj caeuq diuh.
 - **Fukci gezgoj**：Diemj ndeu couh ndaej fukci gezgoj IPA.
 
 ---
@@ -151,6 +151,7 @@ Vahcuengh youq ndaw hidungj yijyenz cix mbouj miz, lai seiz cix aeu boux yungh y
 │   ├── style.css         # gij yienghsiengq
 │   ├── app.js            # yijyenz dingh、veh caeuq doxgaiq
 │   ├── zhuang-ipa.js     # Sawcuengh → IPA (browser / Node)
+│   ├── logo.svg          # 八角花 logo
 │   └── favicon.svg
 ├── data/
 │   └── i18n.js           # 4 cungj yijyenz saw
