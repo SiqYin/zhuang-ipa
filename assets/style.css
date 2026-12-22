@@ -247,11 +247,13 @@ body.modal-open { overflow: hidden; }
   transition: transform .25s var(--ease-spring);
 }
 .input-wrap:focus-within .input-icon { transform: scale(1.06) rotate(-4deg); }
-#zhuangInput {
+#charInput {
   flex: 1 1 auto; min-width: 0; border: 0; outline: 0; background: transparent;
   padding: 17px 0; font-family: var(--font-sans); font-size: 17px; color: var(--on-surface);
+  appearance: none; -webkit-appearance: none; box-shadow: none;
 }
-#zhuangInput::placeholder { color: color-mix(in srgb, var(--on-surface-var) 72%, transparent); font-size: 15px; }
+#charInput::placeholder { color: color-mix(in srgb, var(--on-surface-var) 72%, transparent); font-size: 15px; }
+#charInput::-webkit-search-cancel-button { -webkit-appearance: none; display: none; }
 
 .m3-btn {
   position: relative; overflow: hidden; flex: 0 0 auto;
