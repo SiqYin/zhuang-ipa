@@ -3,6 +3,8 @@
 
   var Z = window.ZhuangIPA;
   var I18N = window.ZHUANG_I18N || { langs: {} };
+  var HAN = window.ZhuangHan || null;
+  if (HAN && window.ZHUANG_HAN_DATA) HAN.init(window.ZHUANG_HAN_DATA);
   var LANGS = ['zh', 'en', 'ja', 'za'];
   var KEY = 'zhuang-ipa-lang';
   var ZH_REGIONS = ['CN', 'HK', 'MO', 'TW'];
@@ -28,11 +30,15 @@
   var modalTabs = document.getElementById('modalTabs');
   var segIndicator = document.getElementById('segIndicator');
   var langIndicator = document.getElementById('langIndicator');
+  var modeSwitch = document.getElementById('modeSwitch');
+  var modeIndicator = document.getElementById('modeIndicator');
 
   var LANG = 'zh';
   var LAST = '';
+  var LAST_MODE = 'latin';
   var LAST_PLAIN = '';
   var MODAL_TAB = 'initials';
+  var MODE = 'latin';
 
   function esc(s) {
     return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) {
@@ -89,6 +95,54 @@
     placeIndicator(segIndicator, active, animate);
   }
 
+  function moveModeIndicator(animate) {
+    var active = modeSwitch.querySelector('.seg-btn.active');
+    placeIndicator(modeIndicator, active, animate);
+  }
+
+  function updateInputChrome() {
+    input.setAttribute('placeholder', t(MODE === 'han' ? 'placeholderHan' : 'placeholder'));
+    input.setAttribute('aria-label', t(MODE === 'han' ? 'inputAriaHan' : 'inputAria'));
+    convertBtn.textContent = t(MODE === 'han' ? 'convertHan' : 'convert');
+  }
+
+  function renderChips() {
+    var list = t(MODE === 'han' ? 'chipsHan' : 'chips');
+    chipsEl.innerHTML = '<span class="chips-label">' + esc(t('chipsLabel')) + '</span>' +
+      (Array.isArray(list) ? list : []).map(function (q) {
+        return '<button type="button" class="chip ripple" data-q="' + esc(q) + '">' + esc(q) + '</button>';
+      }).join('');
+  }
+
+  function rerunLast() {
+    if (!LAST) return;
+    if (LAST_MODE === 'han') runHan(LAST);
+    else runConvert(LAST);
+  }
+
+  function switchMode(mode, animate) {
+    if (mode !== 'latin' && mode !== 'han') return;
+    if (MODE === mode) {
+      moveModeIndicator(!!animate);
+      return;
+    }
+    MODE = mode;
+    var btns = modeSwitch.querySelectorAll('.seg-btn');
+    for (var i = 0; i < btns.length; i++) {
+      var on = btns[i].getAttribute('data-mode') === mode;
+      btns[i].classList.toggle('active', on);
+      btns[i].setAttribute('aria-selected', on ? 'true' : 'false');
+    }
+    moveModeIndicator(!!animate);
+    updateInputChrome();
+    renderChips();
+    input.value = '';
+    resultEl.innerHTML = '';
+    setMessage('', '');
+    LAST = '';
+    LAST_PLAIN = '';
+  }
+
   /* ───────── 介面語言 ───────── */
   function applyLang(lang, persist, animate) {
     if (LANGS.indexOf(lang) < 0) lang = 'zh';
@@ -99,13 +153,20 @@
     document.getElementById('titleA').textContent = d.h1a || '';
     document.getElementById('titleB').textContent = d.h1b || '';
     document.getElementById('subtitle').textContent = d.subtitle || '';
-    input.setAttribute('placeholder', d.placeholder || '');
-    input.setAttribute('aria-label', d.inputAria || '');
-    convertBtn.textContent = d.convert || '';
-    chipsEl.innerHTML = '<span class="chips-label">' + esc(d.chipsLabel || '') + '</span>' +
-      (d.chips || []).map(function (q) {
-        return '<button type="button" class="chip ripple" data-q="' + esc(q) + '">' + esc(q) + '</button>';
-      }).join('');
+
+    var modeLabels = { latin: d.modeLatin || '', han: d.modeHan || '' };
+    var modeBtns = modeSwitch.querySelectorAll('.seg-btn');
+    for (var mb = 0; mb < modeBtns.length; mb++) {
+      var mkey = modeBtns[mb].getAttribute('data-mode');
+      modeBtns[mb].textContent = modeLabels[mkey] || '';
+      var mOn = mkey === MODE;
+      modeBtns[mb].classList.toggle('active', mOn);
+      modeBtns[mb].setAttribute('aria-selected', mOn ? 'true' : 'false');
+    }
+    modeSwitch.setAttribute('aria-label', d.modeAria || '');
+    updateInputChrome();
+    renderChips();
+
     document.getElementById('schemeText').textContent = d.schemeBar || '';
     document.getElementById('schemeMore').textContent = d.schemeMore || '';
     document.getElementById('aboutTitle').textContent = d.aboutTitle || '';
@@ -125,12 +186,13 @@
     }
     if (modal.classList.contains('open')) buildModal();
     moveLangIndicator(!!animate);
+    moveModeIndicator(!!animate);
     if (animate) {
       document.body.classList.remove('lang-swap');
       void document.body.offsetWidth;
       document.body.classList.add('lang-swap');
     }
-    if (LAST) runConvert(LAST);
+    rerunLast();
   }
 
   /* 系統語言：壯語 → za；簡繁中文及變體 → zh；日語 → ja；其餘交由 IP 判定 */
@@ -326,6 +388,7 @@
 
   function runConvert(raw) {
     LAST = String(raw == null ? '' : raw);
+    LAST_MODE = 'latin';
     resultEl.innerHTML = '';
     if (!LAST.trim()) {
       LAST_PLAIN = '';
@@ -345,6 +408,118 @@
     } else {
       setMessage(t('okSummary', { n: res.syllableCount }), 'ok');
     }
+  }
+
+  /* ───────── 漢字・方塊壯字字音 ───────── */
+  function glyphHtml(ch, pua) {
+    var html = '<div class="han-glyph">';
+    html += '<span class="glyph-char">' + esc(ch) + '</span>';
+    if (pua) {
+      var cp = ch.codePointAt(0);
+      html += '<span class="glyph-code">U+' + cp.toString(16).toUpperCase() + '</span>';
+    }
+    html += '</div>';
+    return html;
+  }
+
+  function validReadings(entry) {
+    var out = [];
+    if (!entry || !entry.readings) return out;
+    entry.readings.forEach(function (r) {
+      var s = Z.parseSyllable(r);
+      if (s) out.push({ raw: r, syl: s });
+    });
+    return out;
+  }
+
+  function buildHanResultHtml(entries) {
+    var cards = '';
+    entries.forEach(function (entry, idx) {
+      var delay = (idx * 36) + 'ms';
+      var glyph = glyphHtml(entry.char, entry.pua);
+      var valid = entry.found ? validReadings(entry) : [];
+
+      if (!valid.length) {
+        cards += '<div class="han-card bad" style="animation-delay:' + delay + '">' + glyph +
+          '<div class="han-info">' +
+            '<span class="bad-note">' + esc(t('hanUnlisted')) + '</span>' +
+            (entry.pua ? '<div class="han-tags"><span class="variant-tag pua-tag">' + esc(t('hanPua')) + '</span></div>' : '') +
+          '</div></div>';
+        return;
+      }
+
+      var tags = '';
+      if (entry.via && entry.via.length) {
+        tags += '<span class="variant-tag">' + esc(t('hanVariant', { ch: entry.via.join('、') })) + '</span>';
+      }
+      if (entry.pua) {
+        tags += '<span class="variant-tag pua-tag">' + esc(t('hanPua')) + '</span>';
+      }
+
+      var rows = '';
+      valid.forEach(function (v) {
+        rows += '<div class="han-reading">' +
+          '<span class="han-latin">' + esc(v.raw) + '</span>' +
+          '<span class="han-arrow">→</span>' +
+          '<span class="han-ipa">' + esc(v.syl.ipa) + '<sup>' + esc(v.syl.toneValue) + '</sup></span>' +
+          '<span class="tone-tag ' + toneClass(v.syl.tone) + '">' + esc(toneName(v.syl.tone)) + ' ' + esc(v.syl.toneValue) + '</span>' +
+          '</div>';
+      });
+
+      cards += '<div class="han-card" style="animation-delay:' + delay + '">' + glyph +
+        '<div class="han-info">' +
+          (tags ? '<div class="han-tags">' + tags + '</div>' : '') +
+          '<div class="han-readings">' + rows + '</div>' +
+        '</div></div>';
+    });
+
+    return '<section class="result-card han-result">' +
+      '<div class="result-head">' +
+        '<div class="result-label">' + esc(t('hanResultTitle')) + '</div>' +
+        '<button type="button" class="copy-btn ripple">' + esc(t('copy')) + '</button>' +
+      '</div>' +
+      '<div class="han-hint">' + esc(t('hanMultiNote')) + '</div>' +
+      '<div class="han-list">' + cards + '</div>' +
+      '</section>';
+  }
+
+  function buildHanPlain(entries) {
+    return entries.map(function (entry) {
+      var valid = entry.found ? validReadings(entry) : [];
+      if (!valid.length) return entry.char + '\t' + t('hanUnlisted');
+      return entry.char + '\t' + valid.map(function (v) {
+        return v.raw + ' [' + v.syl.ipaTone + ']';
+      }).join(' / ');
+    }).join('\n');
+  }
+
+  function runHan(raw) {
+    LAST = String(raw == null ? '' : raw);
+    LAST_MODE = 'han';
+    resultEl.innerHTML = '';
+    if (!LAST.trim() || !HAN) {
+      LAST_PLAIN = '';
+      setMessage(t('hanEmpty'), 'info');
+      return;
+    }
+    var entries = HAN.lookupText(LAST);
+    if (!entries.length) {
+      LAST_PLAIN = '';
+      setMessage(t('hanEmpty'), 'info');
+      return;
+    }
+    var missing = 0;
+    entries.forEach(function (entry) {
+      if (!validReadings(entry).length) missing += 1;
+    });
+    LAST_PLAIN = buildHanPlain(entries);
+    resultEl.innerHTML = buildHanResultHtml(entries);
+    setMessage(t('hanSummary', { n: entries.length, m: missing }), missing > 0 ? 'error' : 'ok');
+  }
+
+  function runCurrent(raw) {
+    if (MODE === 'han') runHan(raw);
+    else runConvert(raw);
   }
 
   function copyText(text) {
@@ -479,15 +654,21 @@
   /* ───────── 事件 ───────── */
   form.addEventListener('submit', function (e) {
     e.preventDefault();
-    runConvert(input.value);
+    runCurrent(input.value);
   });
 
   chipsEl.addEventListener('click', function (e) {
     var b = e.target.closest ? e.target.closest('.chip') : null;
     if (!b) return;
     input.value = b.getAttribute('data-q') || '';
-    runConvert(input.value);
+    runCurrent(input.value);
     try { input.focus(); } catch (e2) {}
+  });
+
+  modeSwitch.addEventListener('click', function (e) {
+    var b = e.target.closest ? e.target.closest('.seg-btn') : null;
+    if (!b) return;
+    switchMode(b.getAttribute('data-mode'), true);
   });
 
   document.getElementById('langSwitcher').addEventListener('click', function (e) {
@@ -527,12 +708,14 @@
 
   window.addEventListener('resize', function () {
     moveLangIndicator(false);
+    moveModeIndicator(false);
     if (modal.classList.contains('open')) moveSegIndicator(false);
   });
 
   if (document.fonts && document.fonts.ready) {
     document.fonts.ready.then(function () {
       moveLangIndicator(false);
+      moveModeIndicator(false);
       if (modal.classList.contains('open')) moveSegIndicator(false);
     });
   }

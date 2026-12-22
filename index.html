@@ -46,6 +46,11 @@
     </section>
 
     <section class="converter-card">
+      <div class="segmented mode-switch" id="modeSwitch" role="tablist" aria-label="輸入模式">
+        <span class="seg-indicator" id="modeIndicator" aria-hidden="true"></span>
+        <button type="button" class="seg-btn ripple active" data-mode="latin" role="tab" aria-selected="true">拉丁壯文</button>
+        <button type="button" class="seg-btn ripple" data-mode="han" role="tab" aria-selected="false">漢字・方塊壯字</button>
+      </div>
       <form id="convertForm" class="input-row" autocomplete="off">
         <label class="input-wrap">
           <span class="input-icon" aria-hidden="true">Aa</span>
@@ -108,6 +113,8 @@
 
 <script src="data/i18n.js"></script>
 <script src="assets/zhuang-ipa.js"></script>
+<script src="data/hanzi.js"></script>
+<script src="assets/hanzi.js"></script>
 <script src="assets/app.js"></script>
 </body>
 </html>

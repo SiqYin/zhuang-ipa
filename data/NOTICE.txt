@@ -1,0 +1,23 @@
+data/hanzi.js — 漢字・方塊壯字 → 壯語字音資料
+================================================
+
+本資料由 tools/build_hanzi_data.py 合併整理下列開源來源，僅保留可由
+assets/zhuang-ipa.js 解析的標準壯文讀音：
+
+1. DracoLoong/sawndip-tables — 方塊壯字單字碼表
+   https://github.com/DracoLoong/sawndip-tables
+   License: GNU General Public License v3.0 (see LICENSE-GPL-3.0.txt)
+   Commit: 3bb482909f3491d0cb693f6e51ba5555b96bffc5
+
+2. laubonghaudoi/Chinese_Rime — download/域外方音/古壯字/sawndip.dict.yaml
+   （古壯字拼音輸入法碼表，作者 Jerry You / CCAMC）
+   https://github.com/laubonghaudoi/Chinese_Rime
+   License: Creative Commons Attribution 4.0 International (CC-BY-4.0)
+   Commit: 1f0f49aac8bf25c4381913aafa23e58894e493c6
+
+3. BYVoid/OpenCC — STCharacters.txt, TSCharacters.txt, HKVariants.txt, TWVariants.txt
+   https://github.com/BYVoid/OpenCC
+   License: Apache License 2.0
+   Commit: ec6a0947a51c946bfa3daac25015bf91fba94cf1
+
+字形資料源自《古壯字字典》相關整理；本專案與上述來源無隸屬關係。

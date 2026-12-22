@@ -2,13 +2,13 @@
 
 # Zhuang IPA Transcriber · zhuang-ipa
 
-> Enter Latin Zhuang, click **Transcribe**, and get the corresponding International Phonetic Alphabet (IPA) transcription. Tone values are shown as superscripts. Syllables that do not match the orthography are marked in red with the note “Possibly misspelled”. The interface is available in Chinese, Zhuang (Vahcuengh), English and Japanese; it is chosen automatically from the system language and IP region, and can also be switched at the top right.
+> Enter Latin Zhuang, click **Transcribe**, and get the corresponding International Phonetic Alphabet (IPA) transcription. Tone values are shown as superscripts. Syllables that do not match the orthography are marked in red with the note “Possibly misspelled”. A separate **Han & Sawndip** mode looks up the Zhuang readings of Chinese characters and ancient Zhuang (Sawndip) characters, showing both Latin Zhuang and IPA. The interface is available in Chinese, Zhuang (Vahcuengh), English and Japanese; it is chosen automatically from the system language and IP region, and can also be switched at the top right.
 
 - **Live site**: <https://siqyin.github.io/zhuang-ipa/>
 - **Languages**: 中文 · Vahcuengh · English · 日本語
 - **Design**: Material You bubble style inspired by Zhuang brocade and five-colour glutinous rice — brocade rose `#9B3A58`, indigo `#2F5E8E`, turmeric gold `#8A5A00`, purple `#6B4C8C`, betel-leaf green `#2E6B4F` on rice white `#FFF8F5`; ripples, sliding bubbles and springy transitions on presses and switches, with automatic dark theme
 - **Phonology**: based on the general phonology and IPA correspondences presented in *Zhuang Yuwen* (《壯語文》, 1.8)
-- **Input**: Latin Zhuang in any case; joined compounds are segmented into syllables automatically
+- **Input modes**: Latin Zhuang (case-insensitive, joined compounds segmented) / Han & Sawndip (simplified, traditional, variant characters and PUA-encoded Sawndip supported)
 
 ---
 
@@ -21,7 +21,8 @@
 5. [Layout and local preview](#s5)
 6. [Regression tests](#s6)
 7. [Deployment](#s7)
-8. [Source notes](#s8)
+8. [Han & Sawndip readings](#s8)
+9. [Source notes](#s9)
 
 ---
 
@@ -37,7 +38,9 @@ The site is a purely static single-page application with no backend, ready to be
 - **Case-insensitive**: `Gou`, `GOU` and `gou` all transcribe to `kou²⁴`; joined compounds such as `Bouxcuengh` and `Vahcuengh` are segmented automatically.
 - **One-click examples**: click an example chip to fill the input and transcribe it.
 - **Phonology chart**: the bar “Zhuang orthography ↔ IPA chart” opens a modal with bubble tabs for the full onset, final and tone tables.
-- **Copy result**: copy the plain-text IPA result with one click.
+- **Han & Sawndip lookup**: switch to the “Han & Sawndip” mode and enter Chinese characters or Sawndip characters; each character is listed with its Zhuang reading(s) in both Latin Zhuang and IPA. Multiple readings are all shown; characters absent from the dictionary are marked in red as “Not found”, and private-use-area (PUA) Sawndip characters also show their Unicode code point.
+- **Simplified, traditional and variant support**: Han lookup accepts simplified, traditional, Hong Kong/Taiwan and common variant characters (e.g. `写`/`寫` → `sij`, `說`/`说` → `coh`, `羣`/`群` → `gwnz`), and normalises Unicode compatibility ideographs.
+- **Copy result**: copy the plain-text IPA result or character-reading list with one click.
 
 ---
 
@@ -146,19 +149,26 @@ Zhuang is rarely present in system language lists, so users will usually switch 
 
 ```text
 .
-├── index.html            # single-page interface
+├── index.html              # single-page interface
 ├── assets/
-│   ├── style.css         # styles
-│   ├── app.js            # language detection, rendering and interaction
-│   └── zhuang-ipa.js     # Zhuang → IPA core (browser / Node shared)
+│   ├── style.css           # styles
+│   ├── app.js              # language detection, mode switch, rendering and interaction
+│   ├── zhuang-ipa.js       # Zhuang → IPA core (browser / Node shared)
+│   └── hanzi.js            # Han / Sawndip character reading lookup core
 ├── data/
-│   └── i18n.js           # interface strings in four languages
+│   ├── i18n.js             # interface strings in four languages
+│   ├── hanzi.js            # Han / Sawndip readings (~17,900 characters)
+│   ├── NOTICE.txt          # data sources and licenses
+│   └── LICENSE-GPL-3.0.txt # GPL-3.0 text for the upstream character table
+├── tools/
+│   └── build_hanzi_data.py # builds the reading data from pinned upstream tables
 ├── tests/
-│   └── test.cjs          # regression tests
-├── README.md             # Chinese
-├── README.za.md          # Vahcuengh
-├── README.en.md          # English
-├── README.ja.md          # Japanese
+│   ├── test.cjs            # Latin Zhuang transcription regression tests
+│   └── hanzi.test.cjs      # Han / Sawndip reading regression tests
+├── README.md               # Chinese
+├── README.za.md            # Vahcuengh
+├── README.en.md            # English
+├── README.ja.md            # Japanese
 └── .nojekyll
 ```
 
@@ -177,11 +187,19 @@ python -m http.server 8080
 
 ## 6. Regression tests
 
-The transcription core also loads under Node.js. The tests cover every initial, every final, all ten tone categories, case-insensitivity, compound segmentation and invalid-syllable detection:
+The transcription core and the character lookup core both load under Node.js. The Latin tests cover every initial, every final, all ten tone categories, case-insensitivity, compound segmentation and invalid-syllable detection; the Han & Sawndip tests cover reading lookup, simplified/traditional/variant fallback, PUA characters, unlisted characters, and that every dictionary reading parses as IPA:
 
 ```bash
 node tests/test.cjs
 # All tests passed (306 checks).
+node tests/hanzi.test.cjs
+# All Hanzi tests passed (38 checks).
+```
+
+To rebuild the reading data (requires Node.js; downloads pinned upstream tables and drops non-standard readings):
+
+```bash
+python tools/build_hanzi_data.py
 ```
 
 ---
@@ -196,7 +214,25 @@ The site is purely static and is published directly from the root of the `main` 
 
 <a id="s8"></a>
 
-## 8. Source notes
+## 8. Han & Sawndip readings
+
+The **Han & Sawndip** mode takes Chinese characters or Sawndip (ancient Zhuang square characters) and lists, character by character, the Zhuang readings recorded in the dictionary, each with Latin Zhuang and IPA (tone value as a superscript).
+
+- **Coverage**: 17,901 character entries and 23,904 readings; 598 additional variant fallbacks are precomputed for characters not directly listed.
+- **Multiple readings**: every reading of a character is shown (e.g. `眉` → `meiz`/`miz`, `望` → `muengh`/`vang`); readings are filtered to those parseable by the site's Standard Zhuang IPA core.
+- **Simplified, traditional and variants**: OpenCC simplified/traditional, Hong Kong and Taiwan variant pairs form equivalence classes, so simplified, traditional and variant inputs all resolve (e.g. `写`→`寫`→`sij`, `說`→`说`→`coh`, `裡`→`裏`/`里`, `羣`→`群`→`gwnz`); Unicode compatibility ideographs are normalised with NFKC.
+- **Sawndip and PUA**: some Sawndip glyphs are encoded in the Unicode Private Use Area (PUA) by fonts; the table includes those PUA code points. Result cards show their code point as `U+XXXXX` and the tag “Private-use character”. Characters not in the table are marked in red as “Not found”.
+- **Sources and licenses** (see `data/NOTICE.txt`):
+  - [DracoLoong/sawndip-tables](https://github.com/DracoLoong/sawndip-tables): Sawndip character table (GPL-3.0), compiled mainly from the *Sawndip Sawdenj* (《古壯字字典》);
+  - [laubonghaudoi/Chinese_Rime](https://github.com/laubonghaudoi/Chinese_Rime) `sawndip.dict.yaml`: Sawndip pinyin input table (CC-BY-4.0, Jerry You / CCAMC);
+  - [BYVoid/OpenCC](https://github.com/BYVoid/OpenCC): simplified/traditional and regional variant tables (Apache-2.0).
+- `tools/build_hanzi_data.py` downloads the pinned commits of these sources, merges and deduplicates the readings, validates them, and writes `data/hanzi.js`. This project is not affiliated with the upstream sources.
+
+---
+
+<a id="s9"></a>
+
+## 9. Source notes
 
 - The phonology and IPA correspondences follow the general phonology in *Zhuang Yuwen* (《壯語文》, 1.8). Tone values follow the book's tone chart: Yin ping 24, Yang ping 31, Yin shang 55, Yang shang 42, Yin qu 35, Yang qu 33; long yin checked 35, short yin checked 55; long yang checked 33, short yang checked 33 (the book also notes 21 as a variant for short yang checked).
 - The book keeps some distinctions that official Zhuang merges; this transcriber supports them as well: `qv` = [ʔv] (officially `v`), `qy` = [ʄ] (officially `y`), `weng` = [ɯːŋ] (officially `ieng`), `wek/weg` = [ɯːk] (officially `iek/ieg`), `eet/eed` = [ɛt] and `eek/eeg` = [ɛk] (officially mostly merged into `aet/aed`, `aek/aeg`). Thus `qvax` transcribes to `[ʔva⁴²]` and `bwengz` to `[pɯːŋ³¹]`, while the official spellings `vax` and `biengz` also work.
