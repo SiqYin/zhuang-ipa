@@ -150,9 +150,7 @@ Vahcuengh youq ndaw hidungj yijyenz cix mbouj miz, lai seiz cix aeu boux yungh y
 ├── assets/
 │   ├── style.css         # gij yienghsiengq
 │   ├── app.js            # yijyenz dingh、veh caeuq doxgaiq
-│   ├── zhuang-ipa.js     # Sawcuengh → IPA (browser / Node)
-│   ├── logo.svg          # 八角花 logo
-│   └── favicon.svg
+│   └── zhuang-ipa.js     # Sawcuengh → IPA (browser / Node)
 ├── data/
 │   └── i18n.js           # 4 cungj yijyenz saw
 ├── tests/

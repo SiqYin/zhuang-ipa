@@ -150,9 +150,7 @@ Zhuang is rarely present in system language lists, so users will usually switch 
 ├── assets/
 │   ├── style.css         # styles
 │   ├── app.js            # language detection, rendering and interaction
-│   ├── zhuang-ipa.js     # Zhuang → IPA core (browser / Node shared)
-│   ├── logo.svg          # eight-petal brocade flower logo
-│   └── favicon.svg
+│   └── zhuang-ipa.js     # Zhuang → IPA core (browser / Node shared)
 ├── data/
 │   └── i18n.js           # interface strings in four languages
 ├── tests/

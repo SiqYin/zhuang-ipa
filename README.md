@@ -150,9 +150,7 @@
 ├── assets/
 │   ├── style.css         # 介面樣式
 │   ├── app.js            # 語言判定、渲染與互動
-│   ├── zhuang-ipa.js     # 壯文 → IPA 轉寫核心（瀏覽器／Node 共用）
-│   ├── logo.svg          # 八角花標誌
-│   └── favicon.svg
+│   └── zhuang-ipa.js     # 壯文 → IPA 轉寫核心（瀏覽器／Node 共用）
 ├── data/
 │   └── i18n.js           # 四語介面文字
 ├── tests/
